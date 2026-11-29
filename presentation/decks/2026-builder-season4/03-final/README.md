@@ -1,0 +1,5 @@
+# Builder Season 4 — final presentation draft
+
+[한국어 원본](slides.ko.md) · [English source](slides.en.md) · [행사 안내와 검증 근거](../../../../events/2026-builder-season4/03-final/)
+
+From `presentation/`, run `npm run dev:operator3:ko` or `npm run dev:operator3:en` to open a local preview. Use `npm run export:operator3:pdf` and `npm run export:operator3:pptx` to generate both languages under `presentation/exports/`. The [shared tooling guide](../../../README.md) describes browser setup and release packaging.
