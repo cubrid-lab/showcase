@@ -45,6 +45,24 @@
       "language": "en",
       "route": "events/2026-builder-season4/02-validation/en",
       "exportName": "operator-second-validation.en"
+    },
+    {
+      "entry": "2026-builder-season4-03-final.ko.md",
+      "release": "builder-season4-final",
+      "event": "2026 Builder Season 4",
+      "round": "03-final",
+      "language": "ko",
+      "route": "events/2026-builder-season4/03-final/ko",
+      "exportName": "operator-final.ko"
+    },
+    {
+      "entry": "2026-builder-season4-03-final.en.md",
+      "release": "builder-season4-final",
+      "event": "2026 Builder Season 4",
+      "round": "03-final",
+      "language": "en",
+      "route": "events/2026-builder-season4/03-final/en",
+      "exportName": "operator-final.en"
     }
   ]
 }
