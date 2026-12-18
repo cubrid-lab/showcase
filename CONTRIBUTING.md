@@ -72,7 +72,7 @@ saved labels. Human contributors can propose unclaimed changes without an AI
 review requirement; maintainer-operated autonomous agents need authorization
 and verified assignment before taking reserved work.
 
-The existing `.github/workflows/pages.yml` builds and publishes **HTML
+The existing `.github/workflows/docs.yml` builds and publishes **HTML
 presentations** from `presentation/` using Node 24, `npm ci` and
 `npm run build:site`; it runs on qualifying pushes to `main` or manually,
 not as proof that a docs-only PR has been deployed. Run the matching
