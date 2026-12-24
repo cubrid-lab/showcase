@@ -103,10 +103,12 @@ https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/122
 <OperatorFlow label="쓰기 차단 제어" :steps="[['Operator', '쓰기 서버를 확정할 수 없음', 'project'], ['쓰기용 Broker Deployment', '복제본 수를 0으로 조정']]" />
 <OperatorFlow label="앱의 SQL 경로" :steps="[['앱'], ['Kubernetes Service'], ['쓰기용 Broker'], ['CUBRID HA', '쓰기 서버 선출·복제', 'engine']]" />
 
+<p class="op-caption">HA 멤버 관찰과 쓰기 차단은 <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/milestone/2">v0.2</a> 목표입니다. v0.1은 멤버 하나인 standalone 클러스터만 지원합니다.</p>
+
 </OperatorSlide>
 
 <!--
-Operator는 DB 컨테이너 안에 있는 Instance Manager에 요청해 각 멤버의 역할을 확인합니다. 불확실하면 별도 쓰기용 Broker Deployment의 복제본 수를 0으로 줄여 앱의 관리형 쓰기 경로를 닫습니다. 실제 SQL은 Service와 Broker를 거칩니다. 쓰기 서버 선출과 데이터 복제는 CUBRID HA가 수행합니다.
+Operator는 DB 컨테이너 안에 있는 Instance Manager에 요청해 각 멤버의 역할을 확인합니다. 불확실하면 별도 쓰기용 Broker Deployment의 복제본 수를 0으로 줄여 앱의 관리형 쓰기 경로를 닫습니다. 실제 SQL은 Service와 Broker를 거칩니다. 쓰기 서버 선출과 데이터 복제는 CUBRID HA가 수행합니다. 이 HA 제어는 v0.2 목표이고, v0.1에는 들어가지 않습니다.
 https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/128
 -->
 
@@ -119,10 +121,12 @@ https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/128
 <OperatorFlow label="볼륨을 잃은 멤버 재구축" :steps="[['운영자 승인', '대상 멤버 확인'], ['현재 쓰기 서버 백업', '승인한 멤버에 적용', 'storage'], ['복제 멤버로 합류', '데이터 확인']]" />
 <OperatorFlow label="새 클러스터로 복원" :steps="[['검증할 백업 선택', '', 'storage'], ['새 클러스터에 복원'], ['SQL 데이터 대조']]" />
 
+<p class="op-caption">v0.1에 들어가는 것은 standalone 백업과 새 클러스터 복원입니다. 쓰기 재개와 멤버 재구축은 <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/milestone/2">v0.2</a> 목표입니다.</p>
+
 </OperatorSlide>
 
 <!--
-쓰기 경로를 닫은 뒤 새 연결과 기존 연결 양쪽에서 쓰기가 멈췄는지 확인합니다. 서버 역할에 대한 안전 근거가 갖춰져야 경로를 엽니다. 볼륨을 잃은 멤버는 운영자가 대상을 확인한 뒤 현재 쓰기 서버의 백업으로 재구축합니다. 새 클러스터 복원은 별도 흐름으로 확인하며 복원 데이터는 SQL로 대조합니다.
+쓰기 경로를 닫은 뒤 새 연결과 기존 연결 양쪽에서 쓰기가 멈췄는지 확인합니다. 서버 역할에 대한 안전 근거가 갖춰져야 경로를 엽니다. 볼륨을 잃은 멤버는 운영자가 대상을 확인한 뒤 현재 쓰기 서버의 백업으로 재구축합니다. 새 클러스터 복원은 별도 흐름으로 확인하며 복원 데이터는 SQL로 대조합니다. 이 가운데 v0.1에 들어가는 것은 standalone 클러스터의 백업과 새 클러스터 복원입니다.
 https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/128
 -->
 
@@ -169,12 +173,12 @@ https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/126
   <OperatorFlow label="VM · 새 클러스터 복원" :steps="[['복원 뒤 행 대조'], ['3회 통과', '11월 21일 TCP 재시험', 'project']]" />
   <OperatorFlow label="VM · 전원 차단" :steps="[['노드를 서비스 제외로 표시'], ['첫 쓰기까지 26–38초', '3회 측정 · 전체 판정 실패']]" />
 </div>
-<p class="op-caption">네트워크 분할에서는 차단 전 성공 응답을 받은 쓰기가 새 쓰기 서버에 최대 73건 없었습니다. <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/702#issuecomment-6965740005">데이터 대조 기록</a></p>
+<p class="op-caption">네트워크 분할에서는 차단 전 성공 응답을 받은 쓰기가 새 쓰기 서버에 최대 73건 없었습니다. <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/702#issuecomment-6965740005">데이터 대조 기록</a> · 모두 2차까지의 HA 시험 기록이며, v0.1 공개 근거가 아닙니다.</p>
 
 </OperatorSlide>
 
 <!--
-Kind에서는 재구축 요청부터 완료까지 40.2초, 모든 행을 대조하기까지 48.9초가 걸렸습니다. 당시 시간 기준이 설정되지 않아 판정은 보류됐습니다. 네트워크 분할에서는 관리형 쓰기 경로가 닫힌 뒤 성공한 쓰기가 관측되지 않았습니다. 새 클러스터 복원은 11월 21일 TCP 방식으로 다시 실행한 세 건이 통과했습니다. 전원 차단 시험에서는 꺼진 노드에 Kubernetes out-of-service 표시를 한 때부터 첫 쓰기 성공 응답까지 26–38초였습니다. 시간이나 데이터 조건을 충족하지 못해 해당 세 실행의 전체 판정은 모두 실패였습니다.
+Kind에서는 재구축 요청부터 완료까지 40.2초, 모든 행을 대조하기까지 48.9초가 걸렸습니다. 당시 시간 기준이 설정되지 않아 판정은 보류됐습니다. 네트워크 분할에서는 관리형 쓰기 경로가 닫힌 뒤 성공한 쓰기가 관측되지 않았습니다. 새 클러스터 복원은 11월 21일 TCP 방식으로 다시 실행한 세 건이 통과했습니다. 전원 차단 시험에서는 꺼진 노드에 Kubernetes out-of-service 표시를 한 때부터 첫 쓰기 성공 응답까지 26–38초였습니다. 시간이나 데이터 조건을 충족하지 못해 해당 세 실행의 전체 판정은 모두 실패였습니다. 이 결과는 모두 HA 시험 기록이라 v0.1 공개 근거로 쓰지 않고, 연구 기록으로 남깁니다.
 https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/118#issuecomment-7094428389
 https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/702#issuecomment-6949042526
 https://github.com/cubrid-lab/cubrid-kubernetes-operator/pull/1076#issuecomment-7058670146
@@ -185,17 +189,37 @@ https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/1003#issuecommen
 
 <OperatorSlide class="op-compact" section="시나리오 기반 개발">
 
-<h1 class="op-title">동일한 공개 후보에서 다시 검증합니다</h1>
-<OperatorFlow label="v0.1 공개 판단에 필요한 근거" :steps="[['후보 고정', '커밋·이미지·시험 환경'], ['필수 시나리오 재실행', '장애 복구·데이터·24시간 부하'], ['독립 재현', '구현에 참여하지 않은 사람이 문서로 확인'], ['공개 판단', '필수 근거가 빠지면 보류', 'project']]" />
+<h1 class="op-title">v0.1은 standalone 클러스터로 범위를 줄였습니다</h1>
+<OperatorFlow label="v0.1에 들어가는 것" :steps="[['멤버 하나', 'standalone CUBRID 11.4'], ['관리형 쓰기·읽기 Service', '-rw와 -ro, -ro는 쓰기 거부'], ['백업과 새 클러스터 복원', 'S3 호환 저장소', 'storage'], ['인증·보존·상태', 'Secret 비밀번호, 삭제 시 데이터 보존', 'project']]" />
+<OperatorFlow label="공개 판단" :steps="[['후보 고정', '커밋·이미지·설치 파일 해시'], ['메인테이너 직접 재현', '문서대로 설치·백업·복원'], ['남은 점검', '업로드 중단, 권한, 이미지 보안'], ['Go/No-Go', '근거가 빠지면 공개 보류', 'project']]" />
 
-<p class="op-caption">공개 후보 검증 진행 중. <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/126">후보 검증</a> · <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/127">독립 재현</a></p>
+<p class="op-caption">2026년 12월 24일 기준 공개 전입니다. 발표 전에 결과로 고칩니다. <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/releases/v0.1.0.md">v0.1.0 릴리스 노트 초안</a> · <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/127">재현</a> · <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/94">공개 판단</a></p>
 
 </OperatorSlide>
 
 <!--
-공개 후보에서는 같은 커밋과 이미지, 시험 환경을 사용합니다. 필수 장애·복구 시험과 24시간 부하 시험을 반복하고, 구현에 참여하지 않은 사람이 문서로 설치·장애 복구·복원을 재현합니다. 필수 조건과 증거를 갖춘 뒤 공개 여부를 판단합니다.
-https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/126
+12월 16일에 v0.1 범위를 멤버 하나인 standalone 클러스터로 줄였습니다. HA 시험에서 아직 통과하지 못한 조건이 남아 있었기 때문입니다. v0.1에는 생성·삭제와 SQL 확인, 쓰기용과 읽기 전용 Service, 백업과 새 클러스터 복원, Secret 기반 비밀번호, 삭제할 때의 데이터 보존, 상태 표시가 들어갑니다. 공개 여부는 고정한 후보를 메인테이너가 문서대로 직접 재현하고, 남은 보안·권한 점검을 마친 뒤 Go/No-Go로 정합니다. 근거가 빠지면 공개하지 않습니다.
+https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/releases/v0.1.0.md
 https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/127
+https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/94
+-->
+
+---
+
+<OperatorSlide class="op-compact" section="다음 단계">
+
+<h1 class="op-title">HA와 장애 복구는 v0.2에서 이어갑니다</h1>
+<OperatorFlow label="v0.2 목표" :steps="[['멤버 세 개 HA', '쓰기 서버 하나와 복제 멤버 둘'], ['쓰기 경로 차단', '네트워크 분할에서도 검증'], ['볼륨 손실 멤버 재구축', '', 'storage'], ['VM 랩 장애 검증', '전원·네트워크·노드 장애', 'project']]" />
+<OperatorFlow label="지금 알려진 한계" :steps="[['데이터 유실 0 주장 없음', 'HA 장애 조치에서 확인된 쓰기 유실 기록 보존'], ['멤버 하나', '멤버·노드·볼륨이 멈추면 DB도 멈춤'], ['복원은 새 클러스터로만', '']]" />
+
+<p class="op-caption"><a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/milestone/2">v0.2 마일스톤</a> · <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/1035">장애 조치 중 쓰기 유실</a></p>
+
+</OperatorSlide>
+
+<!--
+HA와 장애 복구는 v0.2에서 다시 검증합니다. 멤버 세 개 구성, 네트워크 분할에서의 쓰기 경로 차단, 볼륨을 잃은 멤버의 재구축, VM 랩의 전원·네트워크 장애 시험이 대상입니다. 데이터 유실이 없다고 주장하지 않습니다. HA 장애 조치에서 성공 응답을 받은 쓰기가 사라진 기록이 있고, 그대로 남겨 둡니다. v0.1은 멤버가 하나라 그 멤버나 노드, 볼륨이 멈추면 데이터베이스도 멈추고, 복원은 새 클러스터로만 합니다.
+https://github.com/cubrid-lab/cubrid-kubernetes-operator/milestone/2
+https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/1035
 -->
 
 ---
@@ -205,7 +229,7 @@ https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/127
 <h1 class="op-title">질의응답</h1>
 <OperatorFlow label="쓰기 재개 판단" :steps="[['쓰기 경로가 차단된 상태'], ['어떤 근거가 있어야 다시 써도 될까요?']]" />
 <OperatorFlow label="복원 완료 판단" :steps="[['백업 복원 작업 완료'], ['어떤 SQL 결과를 보면 성공이라고 판단할까요?']]" />
-<p class="op-caption"><a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator">CUBRID Kubernetes Operator 프로젝트</a></p>
+<p class="op-caption"><a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator">CUBRID Kubernetes Operator 프로젝트</a> · <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator#a-minimal-example-not-for-production">최소 설치 예시</a></p>
 
 </OperatorSlide>
 
