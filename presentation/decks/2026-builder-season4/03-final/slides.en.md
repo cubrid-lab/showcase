@@ -6,18 +6,19 @@ title: "CUBRID Kubernetes Operator — Final Presentation"
 
 <div class="op-cover">
   <BrandMark name="cubrid-kubernetes-operator" alt="CUBRID Lab Operator icon" :height="72" />
-  <p class="op-kicker">Builder Season 4 · Final presentation draft</p>
+  <p class="op-kicker">Builder Season 4 · Final presentation</p>
   <h1 class="op-title">CUBRID K8s Operator</h1>
   <p class="op-lead">After a database failure, when can the application safely write again?</p>
   <div class="op-meta"><b>CUBRID Lab</b><span>Yeongseon Choe · Gyeongjun Paik · Co-maintainers</span></div>
 </div>
 
-<OperatorFlow label="Scope of the presentation" :steps="[['Official Operator'], ['Lab architecture', '', 'project'], ['Verification scenarios']]" />
+<OperatorFlow label="Scope of the presentation" :steps="[['Project background'], ['What v0.1 is', '', 'project'], ['How v0.1 is verified']]" />
 
 </OperatorSlide>
 
 <!--
-We are Yeongseon Choe and Gyeongjun Paik, the CUBRID Lab Operator co-maintainers. We'll start with the official Operator, explain why we are building a separate write-control path, and show the scenarios that guide our work.
+[about 0:45]
+We are Yeongseon Choe and Gyeongjun Paik, the CUBRID Lab Operator co-maintainers. We'll start with the official Operator and the problem we want to solve, then show what our first release, v0.1, contains and how we verify it.
 -->
 
 ---
@@ -31,6 +32,7 @@ We are Yeongseon Choe and Gyeongjun Paik, the CUBRID Lab Operator co-maintainers
 </OperatorSlide>
 
 <!--
+[about 0:20]
 Start with the components of the official Operator and what each component does.
 -->
 
@@ -49,6 +51,7 @@ Start with the components of the official Operator and what each component does.
 </OperatorSlide>
 
 <!--
+[about 1:15]
 A CubridDB custom resource describes the database. The official controller reconciles a StatefulSet for the database Pods. The Broker runs in those Pods. The endpoint reconciler checks Broker ports and updates the Service endpoints. CUBRID high availability manages primary election and replication.
 -->
 
@@ -67,6 +70,7 @@ A CubridDB custom resource describes the database. The official controller recon
 </OperatorSlide>
 
 <!--
+[about 1:30]
 We forced primary Pod deletion twice in the same test setup. The Lab Operator saw a longer interruption after the first deletion. After the second deletion, writes resumed with the Lab Operator. In the official Operator run, no new primary had been elected by cleanup, 31 minutes later. These were observations from this particular comparison.
 -->
 
@@ -82,81 +86,86 @@ We forced primary Pod deletion twice in the same test setup. The Lab Operator sa
 </OperatorSlide>
 
 <!--
+[about 1:00]
 A running database Pod alone cannot tell us whether application writes should resume. We want to block writes while the primary is uncertain and show the evidence for reopening. When a volume is lost or a backup is moved to a new cluster, we also need to verify the recovered data.
 -->
 
 ---
 
-<OperatorSlide class="op-session" section="Our architecture">
+<OperatorSlide class="op-session" section="What v0.1 is">
 
-<ChapterDivider number="02" title="Our architecture" subtitle="Where the Lab Operator observes, isolates and recovers" />
+<ChapterDivider number="02" title="What v0.1 is" subtitle="A standalone cluster with one member, and its backup and restore paths" />
 
-<OperatorFlow label="Architecture chapter" :steps="[['Observe member roles', '', 'project'], ['Control write access', '', 'project'], ['Verify recovered data']]" />
-
-</OperatorSlide>
-
-<!--
-Next, trace the Lab Operator’s control path and the application's SQL path.
--->
-
----
-
-<OperatorSlide class="op-compact op-session" section="Our architecture">
-
-<h1 class="op-title">The Lab Operator controls a separate write Broker</h1>
-
-<OperatorFlow label="Observe database members" :steps="[['Lab Operator', 'Queries the member roles', 'project'], ['Instance Manager', 'Runs inside each database container'], ['CUBRID member', 'Current role and replication state', 'engine']]" />
-
-<OperatorFlow label="Control write isolation" :steps="[['Lab Operator', 'Cannot confirm the primary', 'project'], ['Read/write Broker Deployment', 'Scales to zero during isolation']]" />
-
-<OperatorFlow label="Lab Operator SQL path" :steps="[['Application', 'Sends SQL'], ['Service', 'Routes connections'], ['Read/write Broker', 'Forwards SQL', 'project'], ['CUBRID HA', 'Elects the primary and replicates data', 'engine']]" />
-
-<p class="op-caption">Observing HA members and isolating writes are <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/milestone/2">v0.2</a> goals. v0.1 supports only standalone clusters with one member.</p>
+<OperatorFlow label="Components" :steps="[['Operator', 'Controls the cluster'], ['Instance Manager', 'Member status and backups'], ['Broker Service', 'The application SQL path']]" />
 
 </OperatorSlide>
 
 <!--
-The Instance Manager reports roles from each member. If the Operator cannot confirm the primary, it can scale the separate read/write Broker Deployment to zero. The application normally sends SQL through a Service and Broker. The CUBRID engine manages primary election and replication. This HA control is a v0.2 goal and is not part of v0.1.
-https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/adr/0005-failover-split-brain.md
+[about 0:20]
+v0.1 supports only a standalone cluster with one member. This chapter shows what the Operator creates and where the application's SQL and the backups go.
 -->
 
 ---
 
-<OperatorSlide class="op-compact op-session" section="Our architecture">
+<OperatorSlide class="op-compact op-session" section="What v0.1 is">
 
-<h1 class="op-title">Write isolation and data recovery</h1>
+<h1 class="op-title">The Operator creates the member and its routes</h1>
 
-<OperatorFlow label="Resume writes after a fault" :steps="[['Isolate writes', 'Close existing connections and block new ones'], ['Check safety evidence', 'Verify the primary and other members', 'project'], ['Reopen the route', 'Check the first successful SQL write']]" />
+<OperatorFlow label="Cluster control" :steps="[['CubridCluster', 'Declares one member'], ['Operator', 'StatefulSet, Brokers, token Secret', 'project'], ['Database Pod', 'CUBRID and the Instance Manager', 'engine']]" />
 
-<OperatorFlow label="Rebuild a member that lost its volume" :steps="[['Operator approval', 'Confirm the target member'], ['Current primary backup', 'Apply it to the approved member', 'storage'], ['Rejoin as a replica', 'Check the restored data']]" />
+<OperatorFlow label="Application SQL path" :steps="[['Application'], ['-rw Service', 'Reads and writes'], ['Broker'], ['CUBRID member', 'One server', 'engine']]" />
 
-<OperatorFlow label="Restore to a new cluster" :steps="[['Choose the backup', '', 'storage'], ['Restore to a fresh cluster'], ['Compare rows through SQL']]" />
+<OperatorFlow label="Backup and restore" :steps="[['CubridBackup', 'Requests a backup'], ['Instance Manager', 'Uploads to S3-compatible storage', 'storage'], ['New cluster', 'Restore, then compare rows in SQL']]" />
 
-<p class="op-caption">v0.1 includes the standalone backup and the restore into a new cluster. Resuming writes and rebuilding a member are <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/milestone/2">v0.2</a> goals. <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/126">Required recovery scenarios</a></p>
+<p class="op-caption">-ro reads the same server and refuses writes (-581). HA write isolation is a <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/milestone/2">v0.2</a> goal; see the appendix.</p>
 
 </OperatorSlide>
 
 <!--
-Isolation closes the path for existing and new write connections. Writes resume only after the required evidence is verified. For a member that loses its volume, an operator approves the target before the Lab Operator rebuilds it from the current primary’s backup. Restoring a backup into a fresh cluster is a separate operation. Compare the expected data through SQL after recovery. Of these, v0.1 includes the backup of a standalone cluster and the restore into a new cluster.
+[about 1:30]
+When a CubridCluster declares one member, the Operator creates the StatefulSet, the Brokers and the Instance Manager token Secret. CUBRID and the Instance Manager run together in the database Pod. The application sends SQL through the -rw Service and a Broker. The -ro Service reads the same server and refuses writes with -581. The Instance Manager uploads backups to S3-compatible storage, and a restore always goes into a new cluster, after which the rows are compared through SQL.
+https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/operations/README.md
+https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/operations/backup-restore.md
 -->
 
 ---
 
-<OperatorSlide class="op-session" section="Scenario-driven development">
+<OperatorSlide class="op-compact op-session" section="What v0.1 is">
 
-<ChapterDivider number="03" title="Scenario-driven development" subtitle="Define the evidence before running the tests" />
+<h1 class="op-title">v0.1 is narrowed to standalone clusters</h1>
 
-<OperatorFlow label="Scenario chapter" :steps="[['Define pass criteria'], ['Record observations', '', 'project'], ['Repeat on the candidate']]" />
+<OperatorFlow label="In v0.1" :steps="[['One member', 'Standalone CUBRID 11.4'], ['Managed read/write and read-only Services', '-rw and -ro; -ro refuses writes'], ['Backup and new-cluster restore', 'S3-compatible storage', 'storage'], ['Authentication, retention, status', 'Secret-backed password, data kept on delete', 'project']]" />
+
+<OperatorFlow label="Limits of v0.1" :steps="[['One member', 'If the member, node or volume stops, so does the database'], ['Restore only into a new cluster'], ['Standalone installer profile', 'Requests to create an HA cluster are refused']]" />
+
+<p class="op-caption"><a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/releases/v0.1.0.md">Draft v0.1.0 release notes</a></p>
 
 </OperatorSlide>
 
 <!--
-The scenarios tell us what to build, what to measure and how to decide whether a candidate passes.
+[about 1:15]
+On December 16 the team narrowed v0.1 to standalone clusters with one member, because the HA tests still had conditions that did not pass. v0.1 covers creating and deleting a cluster with SQL checks, the read/write and read-only Services, backup and restore into a new cluster, the Secret-backed password, keeping data on deletion, and truthful status. With one member, the database stops when that member, its node or its volume stops, and a restore goes only into a new cluster. With the standalone installer profile, the API server refuses a request to create an HA cluster.
+https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/releases/v0.1.0.md
 -->
 
 ---
 
-<OperatorSlide class="op-compact op-session" section="Scenario-driven development">
+<OperatorSlide class="op-session" section="How v0.1 is verified">
+
+<ChapterDivider number="03" title="How v0.1 is verified" subtitle="Pin the candidate, reproduce it from the documents, then decide" />
+
+<OperatorFlow label="Verification chapter" :steps="[['Pin the candidate'], ['Reproduce from the documents', '', 'project'], ['Release decision']]" />
+
+</OperatorSlide>
+
+<!--
+[about 0:20]
+Next: how we set what counts as a pass before testing, and how a pinned candidate is reproduced from the documents before the release decision.
+-->
+
+---
+
+<OperatorSlide class="op-compact op-session" section="How v0.1 is verified">
 
 <h1 class="op-title">Set the pass criteria before implementation</h1>
 
@@ -169,52 +178,49 @@ The scenarios tell us what to build, what to measure and how to decide whether a
 </OperatorSlide>
 
 <!--
+[about 1:15]
 We define passing criteria before implementation. Kind gives us repeatable Kubernetes checks. The VM lab is where we observe power-off and network conditions. We tie the status and elapsed time to the writes that the client actually received an acknowledgment for, and check the data after recovery. The final runs use the same pinned release candidate and test environment.
 -->
 
 ---
 
-<OperatorSlide class="op-compact op-session" section="Scenario-driven development">
+<OperatorSlide class="op-compact op-session" section="How v0.1 is verified">
 
-<h1 class="op-title">What the second validation measured</h1>
+<h1 class="op-title">Reproduce the pinned candidate from the documents</h1>
 
-<div class="op-two" style="align-items: start">
-  <OperatorFlow label="Kind · Volume rebuild" :steps="[['Rebuild completed', '40.2 s'], ['All rows checked', '48.9 s · verdict blocked']]" />
-  <OperatorFlow label="VM · Network partition" :steps="[['Write route closed'], ['0 successful writes', 'Observed after closure', 'project']]" />
-</div>
-<div class="op-two" style="align-items: start">
-  <OperatorFlow label="VM · Restore to a fresh cluster" :steps="[['Check restored rows'], ['3 passes', 'November 21 TCP rerun', 'project']]" />
-  <OperatorFlow label="VM · Power-off" :steps="[['Mark the node out of service'], ['26–38 s to first write', 'Three runs · overall verdicts failed']]" />
-</div>
-<p class="op-caption">Up to 73 writes acknowledged before isolation were missing from the new primary in partition testing. <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/702#issuecomment-6965740005">Data comparison record</a> · All of these are HA test records from the first two validations, not evidence for the v0.1 release.</p>
+<OperatorFlow label="Reproduction" :steps="[['Pin the candidate', 'Commit, image digests, installer hash'], ['Install', 'Apply only when the hash matches'], ['Check SQL and Brokers', '-rw writes, -ro refuses'], ['Back up and restore', 'Compare rows in a new cluster', 'storage']]" />
+
+<OperatorFlow label="Documentation rehearsal" :steps="[['Agent in a new session', 'Ran steps 0–11 from the documents only'], ['Every step passed', 'arm64 Kind, not an independent reproduction'], ['10 documentation gaps fixed', 'Undefined variables, missing waits, role wording', 'project']]" />
+
+<p class="op-caption">Only the maintainer's own <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/127">independent reproduction</a> counts as release evidence. <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/pull/1263">Documentation fix PR</a></p>
 
 </OperatorSlide>
 
 <!--
-In Kind, the rebuild completed 40.2 seconds after the request and all rows were checked by 48.9 seconds. The run was blocked because the timing limit was unset. In the partition observation, the client received zero successful writes through the managed route after closure. All three fresh-cluster restores in the November 21 TCP rerun passed. Power-loss timing ran from the Kubernetes out-of-service mark on the powered-off node to the first acknowledged write. The three runs measured 26 to 38 seconds and each failed its overall timing or data criteria.
-https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/118#issuecomment-7094428389
-https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/702#issuecomment-6949042526
-https://github.com/cubrid-lab/cubrid-kubernetes-operator/pull/1076#issuecomment-7058670146
-https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/1003#issuecomment-7020479542
+[about 2:00]
+A release candidate is pinned by its commit, image digests and installer hash. Whoever reproduces it follows only the documents: compare the installer hash, install, check the SQL and Broker paths, then restore a backup into a new cluster and compare the rows. On December 24 an agent in a new session ran steps 0 to 11 from the documents alone, and every step passed. It was an agent run on arm64 Kind, so it does not count as the independent reproduction. The rehearsal found 10 documentation gaps, such as undefined variables, missing waits and the role shown for a standalone member, and we fixed them. Release evidence is the maintainer's own reproduction.
+https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/testing/v0.1-reproduction-kit.md
+https://github.com/cubrid-lab/cubrid-kubernetes-operator/pull/1263
+https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/127
 -->
 
 ---
 
-<OperatorSlide class="op-compact op-session" section="Scenario-driven development">
+<OperatorSlide class="op-compact op-session" section="How v0.1 is verified">
 
-<h1 class="op-title">v0.1 is narrowed to standalone clusters</h1>
-
-<OperatorFlow label="In v0.1" :steps="[['One member', 'Standalone CUBRID 11.4'], ['Managed read/write and read-only Services', '-rw and -ro; -ro refuses writes'], ['Backup and new-cluster restore', 'S3-compatible storage', 'storage'], ['Authentication, retention, status', 'Secret-backed password, data kept on delete', 'project']]" />
+<h1 class="op-title">The evidence decides the release</h1>
 
 <OperatorFlow label="Release decision" :steps="[['Pin the candidate', 'Commit, images and installer hash'], ['Maintainer reproduces it', 'Install, back up and restore from the documentation'], ['Remaining checks', 'Interrupted upload, authorization, image security'], ['Go/No-Go', 'Missing evidence means no release', 'project']]" />
 
-<p class="op-caption">Not released as of 2026-12-24; updated with the outcome before the talk. <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/releases/v0.1.0.md">Draft v0.1.0 release notes</a> · <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/127">Reproduction</a> · <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/94">Release decision</a></p>
+<OperatorFlow label="Checks left before the Go/No-Go" :steps="[['Interrupted upload', 'How an interrupted backup upload ends'], ['Authorization and credentials', 'Instance Manager authorization, leak checks'], ['Image security', 'Review of the final images'], ['Failed restore', 'The engine stays stopped']]" />
+
+<p class="op-caption">Not released as of 2026-12-24; updated with the outcome before the talk. <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/127">Reproduction</a> · <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/94">Release decision</a></p>
 
 </OperatorSlide>
 
 <!--
-On December 16 the team narrowed v0.1 to standalone clusters with one member, because the HA tests still had conditions that did not pass. v0.1 covers creating and deleting a cluster with SQL checks, the read/write and read-only Services, backup and restore into a new cluster, the Secret-backed password, keeping data on deletion, and truthful status. The maintainer reproduces the pinned candidate from the documentation, the remaining security and authorization checks are completed, and then the Go/No-Go decides the release. Without the evidence, there is no release.
-https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/releases/v0.1.0.md
+[about 1:00]
+The maintainer reproduces the pinned candidate from the documentation, the remaining checks are completed: how an interrupted upload ends, Instance Manager authorization and credential leaks, a security review of the final images, and that a failed restore leaves the engine stopped, and then the Go/No-Go decides the release. Without the evidence, there is no release.
 https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/127
 https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/94
 -->
@@ -227,14 +233,15 @@ https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/94
 
 <OperatorFlow label="v0.2 goals" :steps="[['Three-member HA', 'One primary and two replicas'], ['Write isolation', 'Verified under network partitions'], ['Rebuild a member that lost its volume', '', 'storage'], ['VM-lab fault tests', 'Power, network and node faults', 'project']]" />
 
-<OperatorFlow label="Known limits today" :steps="[['No zero-data-loss claim', 'Acknowledged writes lost in HA failover stay on record'], ['One member', 'If the member, node or volume stops, so does the database'], ['Restore only into a new cluster', '']]" />
+<OperatorFlow label="v0.2 is decided the same way" :steps="[['We do not claim zero data loss', 'Writes lost in HA failover stay on record'], ['Pin and reproduce the candidate', 'The same procedure as v0.1'], ['Go/No-Go', 'Missing evidence means no release', 'project']]" />
 
-<p class="op-caption"><a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/milestone/2">v0.2 milestone</a> · <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/1035">Writes lost during failover</a></p>
+<p class="op-caption"><a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/milestone/2">v0.2 milestone</a> · <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/1035">Writes lost during failover</a> · The HA test results up to the second validation are in the appendix.</p>
 
 </OperatorSlide>
 
 <!--
-HA and fault recovery are validated again in v0.2: three-member clusters, write isolation under network partitions, rebuilding a member that lost its volume, and VM-lab power and network faults. We do not claim zero data loss. HA failover tests recorded acknowledged writes that were lost, and that record stays. With one member in v0.1, the database stops when that member, its node or its volume stops, and a restore goes only into a new cluster.
+[about 1:15]
+HA and fault recovery are validated again in v0.2: three-member clusters, write isolation under network partitions, rebuilding a member that lost its volume, and VM-lab power and network faults. We do not claim zero data loss. HA failover tests recorded acknowledged writes that were lost, and that record stays. Like v0.1, v0.2 is released only after a pinned candidate is reproduced from the documents and passes the Go/No-Go.
 https://github.com/cubrid-lab/cubrid-kubernetes-operator/milestone/2
 https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/1035
 -->
@@ -256,5 +263,76 @@ https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/1035
 </OperatorSlide>
 
 <!--
+[Q&A 6 min]
 Thank you. We'd like to hear what evidence would convince you that the application can write again and what SQL checks you would require to verify a restore.
+-->
+
+---
+
+<OperatorSlide class="op-compact op-session" section="Appendix · HA research record">
+
+<h1 class="op-title">The Lab Operator controls a separate write Broker</h1>
+
+<OperatorFlow label="Observe database members" :steps="[['Lab Operator', 'Queries the member roles', 'project'], ['Instance Manager', 'Runs inside each database container'], ['CUBRID member', 'Current role and replication state', 'engine']]" />
+
+<OperatorFlow label="Control write isolation" :steps="[['Lab Operator', 'Cannot confirm the primary', 'project'], ['Read/write Broker Deployment', 'Scales to zero during isolation']]" />
+
+<OperatorFlow label="Lab Operator SQL path" :steps="[['Application', 'Sends SQL'], ['Service', 'Routes connections'], ['Read/write Broker', 'Forwards SQL', 'project'], ['CUBRID HA', 'Elects the primary and replicates data', 'engine']]" />
+
+<p class="op-caption">Observing HA members and isolating writes are <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/milestone/2">v0.2</a> goals. v0.1 supports only standalone clusters with one member.</p>
+
+</OperatorSlide>
+
+<!--
+[Appendix, only if asked]
+The Instance Manager reports roles from each member. If the Operator cannot confirm the primary, it can scale the separate read/write Broker Deployment to zero. The application normally sends SQL through a Service and Broker. The CUBRID engine manages primary election and replication. This HA control is a v0.2 goal and is not part of v0.1.
+https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/adr/0005-failover-split-brain.md
+-->
+
+---
+
+<OperatorSlide class="op-compact op-session" section="Appendix · HA research record">
+
+<h1 class="op-title">Write isolation and data recovery</h1>
+
+<OperatorFlow label="Resume writes after a fault" :steps="[['Isolate writes', 'Close existing connections and block new ones'], ['Check safety evidence', 'Verify the primary and other members', 'project'], ['Reopen the route', 'Check the first successful SQL write']]" />
+
+<OperatorFlow label="Rebuild a member that lost its volume" :steps="[['Operator approval', 'Confirm the target member'], ['Current primary backup', 'Apply it to the approved member', 'storage'], ['Rejoin as a replica', 'Check the restored data']]" />
+
+<OperatorFlow label="Restore to a new cluster" :steps="[['Choose the backup', '', 'storage'], ['Restore to a fresh cluster'], ['Compare rows through SQL']]" />
+
+<p class="op-caption">v0.1 includes the standalone backup and the restore into a new cluster. Resuming writes and rebuilding a member are <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/milestone/2">v0.2</a> goals. <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/126">Required recovery scenarios</a></p>
+
+</OperatorSlide>
+
+<!--
+[Appendix, only if asked]
+Isolation closes the path for existing and new write connections. Writes resume only after the required evidence is verified. For a member that loses its volume, an operator approves the target before the Lab Operator rebuilds it from the current primary’s backup. Restoring a backup into a fresh cluster is a separate operation. Compare the expected data through SQL after recovery. Of these, v0.1 includes the backup of a standalone cluster and the restore into a new cluster.
+-->
+
+---
+
+<OperatorSlide class="op-compact op-session" section="Appendix · HA research record">
+
+<h1 class="op-title">What the second validation measured</h1>
+
+<div class="op-two" style="align-items: start">
+  <OperatorFlow label="Kind · Volume rebuild" :steps="[['Rebuild completed', '40.2 s'], ['All rows checked', '48.9 s · verdict blocked']]" />
+  <OperatorFlow label="VM · Network partition" :steps="[['Write route closed'], ['0 successful writes', 'Observed after closure', 'project']]" />
+</div>
+<div class="op-two" style="align-items: start">
+  <OperatorFlow label="VM · Restore to a fresh cluster" :steps="[['Check restored rows'], ['3 passes', 'November 21 TCP rerun', 'project']]" />
+  <OperatorFlow label="VM · Power-off" :steps="[['Mark the node out of service'], ['26–38 s to first write', 'Three runs · overall verdicts failed']]" />
+</div>
+<p class="op-caption">Up to 73 writes acknowledged before isolation were missing from the new primary in partition testing. <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/702#issuecomment-6965740005">Data comparison record</a> · All of these are HA test records from the first two validations, not evidence for the v0.1 release.</p>
+
+</OperatorSlide>
+
+<!--
+[Appendix, only if asked]
+In Kind, the rebuild completed 40.2 seconds after the request and all rows were checked by 48.9 seconds. The run was blocked because the timing limit was unset. In the partition observation, the client received zero successful writes through the managed route after closure. All three fresh-cluster restores in the November 21 TCP rerun passed. Power-loss timing ran from the Kubernetes out-of-service mark on the powered-off node to the first acknowledged write. The three runs measured 26 to 38 seconds and each failed its overall timing or data criteria.
+https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/118#issuecomment-7094428389
+https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/702#issuecomment-6949042526
+https://github.com/cubrid-lab/cubrid-kubernetes-operator/pull/1076#issuecomment-7058670146
+https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/1003#issuecomment-7020479542
 -->
