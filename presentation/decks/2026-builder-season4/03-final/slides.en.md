@@ -192,13 +192,13 @@ We define passing criteria before implementation. Kind gives us repeatable Kuber
 
 <OperatorFlow label="Documentation rehearsal" :steps="[['Agent in a new session', 'Ran steps 0–11 from the documents only'], ['Every step passed', 'arm64 Kind, not an independent reproduction'], ['10 documentation gaps fixed', 'Undefined variables, missing waits, role wording', 'project']]" />
 
-<p class="op-caption">Only the maintainer's own <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/127">independent reproduction</a> counts as release evidence. <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/pull/1263">Documentation fix PR</a></p>
+<p class="op-caption">Decision of 2026-12-25: release evidence is an automated run of the pinned candidate, reviewed by the maintainer. <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/127">Reproduction record</a> · <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/pull/1263">Documentation fix PR</a></p>
 
 </OperatorSlide>
 
 <!--
 [about 2:00]
-A release candidate is pinned by its commit, image digests and installer hash. Whoever reproduces it follows only the documents: compare the installer hash, install, check the SQL and Broker paths, then restore a backup into a new cluster and compare the rows. On December 24 an agent in a new session ran steps 0 to 11 from the documents alone, and every step passed. It was an agent run on arm64 Kind, so it does not count as the independent reproduction. The rehearsal found 10 documentation gaps, such as undefined variables, missing waits and the role shown for a standalone member, and we fixed them. Release evidence is the maintainer's own reproduction.
+A release candidate is pinned by its commit, image digests and installer hash. Whoever reproduces it follows only the documents: compare the installer hash, install, check the SQL and Broker paths, then restore a backup into a new cluster and compare the rows. On December 24 an agent in a new session ran steps 0 to 11 from the documents alone, and every step passed. It was an agent run on arm64 Kind, so it does not count as the independent reproduction. The rehearsal found 10 documentation gaps, such as undefined variables, missing waits and the role shown for a standalone member, and we fixed them. A run the maintainer did from the documents, with an agent typing the commands, also found that the install guide left out the standalone profile, and that was fixed. On December 25 the release evidence was set: the pinned candidate runs through the automated reproduction workflow, and the maintainer reviews its report and logs. The automated run passed every step all three times. No person followed the documents by hand, and the release notes say so.
 https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/testing/v0.1-reproduction-kit.md
 https://github.com/cubrid-lab/cubrid-kubernetes-operator/pull/1263
 https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/127
@@ -210,17 +210,17 @@ https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/127
 
 <h1 class="op-title">The evidence decides the release</h1>
 
-<OperatorFlow label="Release decision" :steps="[['Pin the candidate', 'Commit, images and installer hash'], ['Maintainer reproduces it', 'Install, back up and restore from the documentation'], ['Remaining checks', 'Interrupted upload, authorization, image security'], ['Go/No-Go', 'Missing evidence means no release', 'project']]" />
+<OperatorFlow label="Release decision" :steps="[['Pin the candidate', 'Commit, images and installer hash'], ['Automated run, reviewed', 'The maintainer reviews the report and logs'], ['Further checks', 'Load, authentication, failed restore, images'], ['Go/No-Go', 'Missing evidence means no release', 'project']]" />
 
-<OperatorFlow label="Checks left before the Go/No-Go" :steps="[['Interrupted upload', 'How an interrupted backup upload ends'], ['Authorization and credentials', 'Instance Manager authorization, leak checks'], ['Image security', 'Review of the final images'], ['Failed restore', 'The engine stays stopped']]" />
+<OperatorFlow label="Left as of 2026-12-26" :steps="[['Reproduction review', 'Recorded by the maintainer on #127'], ['Duration', 'Whether one 60-minute run is enough'], ['Image security', 'Review of the final images'], ['Release approval', 'Label, first publish, tag']]" />
 
-<p class="op-caption">Not released as of 2026-12-24; updated with the outcome before the talk. <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/127">Reproduction</a> · <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/94">Release decision</a></p>
+<p class="op-caption">The 2026-12-26 checkpoint is No-Go, with the candidate kept; updated with the outcome before the talk. <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/127">Reproduction</a> · <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/94">Release decision</a></p>
 
 </OperatorSlide>
 
 <!--
 [about 1:00]
-The maintainer reproduces the pinned candidate from the documentation, the remaining checks are completed: how an interrupted upload ends, Instance Manager authorization and credential leaks, a security review of the final images, and that a failed restore leaves the engine stopped, and then the Go/No-Go decides the release. Without the evidence, there is no release.
+The maintainer reviews the automated reproduction of the pinned candidate, the further checks are completed, and then the Go/No-Go decides the release. In an agent run on December 26, all 3,600 commits survived a continuous 60-minute SQL load, and the table restored into a new cluster matched the source. Only the correct DBA password was accepted, and a failed restore did not start the engine. As an agent run it passes no condition by itself, and that day's checkpoint is No-Go. Still left: the maintainer's recorded review of the reproduction, a decision on whether one 60-minute run is enough, the security review of the final images, and the release approval. Without the evidence, there is no release.
 https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/127
 https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/94
 -->

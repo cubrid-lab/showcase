@@ -16,7 +16,7 @@
 - 내부 완료 목표는 **2027년 1월 24일 18:00**(검토한 PPTX, 발표자 메모, 예상 질문, 링크 확인, 전체 리허설), 제출 목표는 1월 25일, 주최 측 마감은 **1월 27일 23:59**입니다. 발표 언어와 제출 경로는 아직 주최 측에 확인해야 합니다. [발표 자료 마무리 이슈](https://github.com/cubrid-lab/showcase/issues/187)
 - v0.1은 2026년 12월 16일에 standalone 클러스터로 범위를 줄였습니다. 발표 본문은 v0.1을 중심으로 하고 HA 기능은 v0.2 목표와 부록으로 표기합니다. 공개 여부는 발표 전에 실제 결과로 고칩니다. [v0.1.0 릴리스 노트 초안](https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/releases/v0.1.0.md)
 - Operator 저장소에는 아직 Quick Start 문서가 없어서, 지금은 README의 최소 설치 예시에 연결합니다. 공개된 standalone 설치 안내가 생기면 그 링크로 바꾸고 로그인 없이 열리는지 확인합니다.
-- 2차까지의 결과는 시험 환경과 실행 범위를 유지해 인용합니다. 공개 후보의 커밋·이미지·시험 환경, 필수 결과와 독립 재현 기록은 확정된 근거가 생기면 발표에 반영합니다. [VM 시험 기록](https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/122) · [공개 후보 검증](https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/126) · [독립 재현](https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/127)
+- 2차까지의 결과는 시험 환경과 실행 범위를 유지해 인용합니다. 공개 후보의 커밋·이미지·시험 환경, 필수 결과와 메인테이너가 검토한 재현 기록은 확정된 근거가 생기면 발표에 반영합니다. [VM 시험 기록](https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/122) · [공개 후보 검증](https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/126) · [재현 기록](https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/127)
 - 데모에서 사용할 화면과 기록은 같은 시험 근거와 연결합니다. [최종 데모 준비](https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/128)
 
 [시즌4 전체 발표 목록](../README.md)

@@ -178,13 +178,13 @@ https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/126
 <OperatorFlow label="재현 절차" :steps="[['후보 고정', '커밋·이미지 digest·설치 파일 해시'], ['설치', '해시가 같을 때만 적용'], ['SQL과 Broker 확인', '-rw 쓰기, -ro 거부'], ['백업과 복원', '새 클러스터에서 행 대조', 'storage']]" />
 <OperatorFlow label="문서 리허설" :steps="[['새 세션 에이전트', '문서만 보고 0–11단계 실행'], ['전 단계 통과', 'arm64 Kind, 독립 재현 아님'], ['문서 결함 10개 수정', '변수 누락·대기 조건·역할 표기', 'project']]" />
 
-<p class="op-caption">메인테이너가 직접 하는 <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/127">독립 재현</a>만 공개 근거로 셉니다. <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/pull/1263">문서 수정 PR</a></p>
+<p class="op-caption">12월 25일 결정: 고정한 후보의 자동 재현을 메인테이너가 검토한 기록이 공개 근거입니다. <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/127">재현 기록</a> · <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/pull/1263">문서 수정 PR</a></p>
 
 </OperatorSlide>
 
 <!--
 [약 2:00]
-공개 후보는 커밋, 이미지 digest, 설치 파일 해시로 고정합니다. 재현하는 사람은 문서만 보고 설치 파일 해시를 대조한 뒤 설치하고, SQL과 Broker 경로를 확인하고, 백업을 새 클러스터에 복원해 행을 대조합니다. 12월 24일에는 새 세션의 에이전트가 문서만 보고 0단계부터 11단계까지 돌렸고 모두 통과했습니다. 다만 arm64 Kind에서 돌린 에이전트 실행이라 독립 재현으로 치지 않습니다. 이 리허설에서 정의되지 않은 변수, 빠진 대기 조건, standalone의 역할 표기 같은 문서 결함 10개를 찾아 고쳤습니다. 공개 근거는 메인테이너가 직접 하는 재현입니다.
+공개 후보는 커밋, 이미지 digest, 설치 파일 해시로 고정합니다. 재현하는 사람은 문서만 보고 설치 파일 해시를 대조한 뒤 설치하고, SQL과 Broker 경로를 확인하고, 백업을 새 클러스터에 복원해 행을 대조합니다. 12월 24일에는 새 세션의 에이전트가 문서만 보고 0단계부터 11단계까지 돌렸고 모두 통과했습니다. 다만 arm64 Kind에서 돌린 에이전트 실행이라 독립 재현으로 치지 않습니다. 이 리허설에서 정의되지 않은 변수, 빠진 대기 조건, standalone의 역할 표기 같은 문서 결함 10개를 찾아 고쳤습니다. 메인테이너가 에이전트와 함께 문서대로 돌린 실행에서는 설치 가이드가 standalone 프로필을 빠뜨린 결함도 찾아 고쳤습니다. 12월 25일에는 공개 근거를 정했습니다. 고정한 후보를 자동 재현 워크플로로 돌리고, 메인테이너가 그 보고서와 로그를 검토한 기록입니다. 자동 실행은 세 번 모두 전 단계를 통과했습니다. 사람이 문서를 손으로 따라 한 재현은 아니어서, 릴리스 노트에 그 점을 밝힙니다.
 https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/testing/v0.1-reproduction-kit.md
 https://github.com/cubrid-lab/cubrid-kubernetes-operator/pull/1263
 https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/127
@@ -195,16 +195,16 @@ https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/127
 <OperatorSlide class="op-compact" section="v0.1 검증">
 
 <h1 class="op-title">공개 여부는 근거로 정합니다</h1>
-<OperatorFlow label="공개 판단" :steps="[['후보 고정', '커밋·이미지·설치 파일 해시'], ['메인테이너 직접 재현', '문서대로 설치·백업·복원'], ['남은 점검', '업로드 중단, 권한, 이미지 보안'], ['Go/No-Go', '근거가 빠지면 공개 보류', 'project']]" />
-<OperatorFlow label="Go/No-Go 전에 남은 점검" :steps="[['업로드 중단', '중단된 백업 업로드 처리'], ['권한과 자격증명', 'Instance Manager 인가, 유출 점검'], ['이미지 보안', '최종 이미지 검토'], ['복원 실패', '엔진이 시작되지 않고 멈추는지']]" />
+<OperatorFlow label="공개 판단" :steps="[['후보 고정', '커밋·이미지·설치 파일 해시'], ['자동 재현과 검토', '메인테이너가 보고서·로그 검토'], ['추가 점검', '부하·인증·실패한 복원·이미지'], ['Go/No-Go', '근거가 빠지면 공개 보류', 'project']]" />
+<OperatorFlow label="12월 26일 기준 남은 것" :steps="[['재현 검토 기록', '메인테이너가 #127에 기록'], ['시간 기준', '60분 실행 한 번으로 충분한지'], ['이미지 보안', '최종 이미지 검토'], ['공개 승인', '라벨·첫 배포·태그']]" />
 
-<p class="op-caption">2026년 12월 24일 기준 공개 전입니다. 발표 전에 결과로 고칩니다. <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/127">재현</a> · <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/94">공개 판단</a></p>
+<p class="op-caption">2026년 12월 26일 체크포인트는 No-Go(후보 유지)입니다. 발표 전에 결과로 고칩니다. <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/127">재현</a> · <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/94">공개 판단</a></p>
 
 </OperatorSlide>
 
 <!--
 [약 1:00]
-공개 여부는 고정한 후보를 메인테이너가 문서대로 직접 재현하고, 중단된 업로드 처리, Instance Manager 인가와 자격증명 유출 점검, 최종 이미지 보안 검토, 실패한 복원에서 엔진이 시작되지 않는지 같은 남은 점검을 마친 뒤 Go/No-Go로 정합니다. 근거가 빠지면 공개하지 않습니다.
+공개 여부는 고정한 후보의 자동 재현을 메인테이너가 검토하고, 추가 점검을 마친 뒤 Go/No-Go로 정합니다. 12월 26일 에이전트 실행에서는 60분 연속 SQL 부하 동안 커밋 3600건이 모두 남았고, 새 클러스터로 복원한 테이블이 원본과 같았습니다. DBA 비밀번호는 맞는 값만 통과했고, 실패한 복원에서는 엔진이 시작되지 않았습니다. 에이전트 실행이라 이것만으로 통과한 조건은 없고, 그날 체크포인트는 No-Go입니다. 메인테이너의 재현 검토 기록, 60분 한 번으로 충분한지에 대한 판단, 최종 이미지 보안 검토, 공개 승인이 남았습니다. 근거가 빠지면 공개하지 않습니다.
 https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/127
 https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/94
 -->
