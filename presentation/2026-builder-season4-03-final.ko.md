@@ -11,9 +11,9 @@ colorSchema: light
 aspectRatio: 16/9
 canvasWidth: 980
 layout: default
-class: showcase-deck operator-deck
+class: showcase-deck operator-deck op-final
 defaults:
-  class: showcase-deck operator-deck
+  class: showcase-deck operator-deck op-final
 htmlAttrs:
   lang: ko
 exportFilename: operator-final.ko

@@ -559,3 +559,11 @@
 .slidev-layout.showcase-deck.operator-deck .session-next p { color:var(--muted); font-size:.9rem; }
 
 .slidev-layout.showcase-deck.operator-deck .session-chart { width: 100%; height: auto; max-height: 300px; margin-top: 4px; }
+
+/* Builder Season 4 final deck only (its entry files add op-final): a slide with a single flow row (op-sparse) centres the row below the title and enlarges it. */
+.slidev-layout.showcase-deck.operator-deck.op-final .op-frame.op-sparse .op-body { gap: 24px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .op-frame.op-sparse .op-body > .op-title + * { margin-top: auto; }
+.slidev-layout.showcase-deck.operator-deck.op-final .op-frame.op-sparse .op-body > :last-child { margin-bottom: auto; }
+.slidev-layout.showcase-deck.operator-deck.op-final .op-frame.op-sparse .op-node { min-height: 128px; padding: 22px 22px; font-size: 1.4rem; }
+.slidev-layout.showcase-deck.operator-deck.op-final .op-frame.op-sparse .op-node small { font-size: 1rem; }
+.slidev-layout.showcase-deck.operator-deck.op-final .op-frame.op-sparse .op-caption { font-size: 1.05rem; }

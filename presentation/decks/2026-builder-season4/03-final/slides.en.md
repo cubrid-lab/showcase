@@ -57,7 +57,7 @@ A CubridDB custom resource describes the database. The official controller recon
 
 ---
 
-<OperatorSlide class="op-compact op-session" section="Project background">
+<OperatorSlide class="op-compact op-session op-sparse" section="Project background">
 
 <h1 class="op-title">When data is lost, what brings it back?</h1>
 
@@ -188,7 +188,7 @@ https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/127
 
 ---
 
-<OperatorSlide class="op-compact op-session" section="How v0.1 is verified">
+<OperatorSlide class="op-compact op-session op-sparse" section="How v0.1 is verified">
 
 <h1 class="op-title">The evidence decides the release</h1>
 

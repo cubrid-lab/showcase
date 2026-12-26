@@ -55,7 +55,7 @@ https://github.com/CUBRID/cubrid-operator/blob/develop/docs/broker-endpoint-cont
 
 ---
 
-<OperatorSlide class="op-compact" section="프로젝트 배경">
+<OperatorSlide class="op-compact op-sparse" section="프로젝트 배경">
 
 <h1 class="op-title">데이터를 잃으면 무엇으로 되돌릴까요?</h1>
 <OperatorFlow label="v0.1이 다루는 복구" :steps="[['데이터 볼륨 손실 또는 클러스터 교체'], ['백업에서 새 클러스터로 복원', 'S3 호환 저장소', 'storage'], ['SQL로 데이터 확인', '커밋한 행과 대조']]" />
@@ -175,7 +175,7 @@ https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/127
 
 ---
 
-<OperatorSlide class="op-compact" section="v0.1 검증">
+<OperatorSlide class="op-compact op-sparse" section="v0.1 검증">
 
 <h1 class="op-title">공개 여부는 근거로 정합니다</h1>
 <OperatorFlow label="12월 26일 기준 남은 것" :steps="[['재현 검토 기록', '메인테이너가 #127에 기록'], ['시간 기준', '60분 실행 한 번으로 충분한지'], ['이미지 보안', '최종 이미지 검토'], ['공개 승인', '라벨·첫 배포·태그']]" />
