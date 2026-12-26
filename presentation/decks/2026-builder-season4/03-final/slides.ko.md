@@ -7,31 +7,31 @@ title: "CUBRID Kubernetes Operator — 3차 발표"
 <div class="op-cover">
   <BrandMark name="cubrid-kubernetes-operator" alt="CUBRID Kubernetes Operator 아이콘" :height="74" />
   <h1 class="op-title">CUBRID Kubernetes Operator</h1>
-  <p class="op-lead">DB 서버에 장애가 나면 언제 다시 써도 될까요?</p>
+  <p class="op-lead">Kubernetes에서 CUBRID를 설치하고, 백업하고, 새 클러스터로 복원합니다</p>
   <div class="op-meta"><b>CUBRID Lab</b><span>최영선 · 백경준 · 공동 메인테이너</span></div>
 </div>
 
-<OperatorFlow label="발표 흐름" :steps="[['프로젝트 배경'], ['v0.1 구성'], ['v0.1 검증']]" />
+<OperatorFlow label="발표 흐름" :steps="[['프로젝트 배경'], ['v0.1 구성'], ['v0.1 검증'], ['다음 단계']]" />
 
 </OperatorSlide>
 
 <!--
 [약 0:45]
-저희는 Kubernetes에서 CUBRID를 운영할 때 DB 서버에 장애가 나면 쓰기를 언제 다시 열어도 되는지 확인하고 있습니다. 공식 Operator에서 시작해 저희가 풀려는 문제를 말씀드리고, 첫 공개 버전인 v0.1의 구성과 이를 검증한 방법을 보여드리겠습니다.
+저희는 Kubernetes에서 리소스 하나로 CUBRID 클러스터를 만들고, 백업을 새 클러스터로 복원해 SQL로 확인하는 Operator를 만들고 있습니다. 공식 Operator에서 출발해 첫 공개 버전인 v0.1이 무엇을 다루는지, 그리고 공개 전에 어떻게 검증하는지 보여드리겠습니다.
 -->
 
 ---
 
 <OperatorSlide class="op-compact" section="프로젝트 배경">
 
-<ChapterDivider number="01" title="프로젝트 배경" subtitle="공식 Operator 구조에서 출발해 쓰기 복구 문제를 살펴봅니다." />
-<OperatorFlow label="이 장에서 볼 내용" :steps="[['공식 구조'], ['장애 관측'], ['해결할 문제']]" />
+<ChapterDivider number="01" title="프로젝트 배경" subtitle="공식 Operator 구조에서 출발해 v0.1이 풀 문제를 정합니다." />
+<OperatorFlow label="이 장에서 볼 내용" :steps="[['공식 구조'], ['v0.1이 풀 문제']]" />
 
 </OperatorSlide>
 
 <!--
 [약 0:20]
-공식 Operator가 배포를 어떻게 관리하는지 먼저 보여드리겠습니다. 그리고 같은 조건에서 두 번 장애를 냈을 때 어떤 일이 있었는지 설명하겠습니다.
+공식 Operator가 배포를 어떻게 관리하는지 먼저 보고, v0.1이 풀려는 문제를 말씀드리겠습니다.
 -->
 
 ---
@@ -57,33 +57,16 @@ https://github.com/CUBRID/cubrid-operator/blob/develop/docs/broker-endpoint-cont
 
 <OperatorSlide class="op-compact" section="프로젝트 배경">
 
-<h1 class="op-title">두 번째 장애 뒤 쓰기 복구가 달랐습니다</h1>
-<OperatorFlow label="공식 Operator" :steps="[['첫 번째 강제 삭제', '쓰기 재개'], ['두 번째 강제 삭제', '쓰기 서버 재선출 미관측'], ['31분 뒤 시험 종료', '쓰기 미재개']]" />
-<OperatorFlow label="CUBRID Lab Operator" :steps="[['첫 번째 강제 삭제', '공식 쪽보다 쓰기 중단이 길었음'], ['두 번째 강제 삭제', '새 쓰기 서버 선출'], ['쓰기 재개', 'SQL 성공 응답 확인', 'project']]" />
+<h1 class="op-title">데이터를 잃으면 무엇으로 되돌릴까요?</h1>
+<OperatorFlow label="v0.1이 다루는 복구" :steps="[['데이터 볼륨 손실 또는 클러스터 교체'], ['백업에서 새 클러스터로 복원', 'S3 호환 저장소', 'storage'], ['SQL로 데이터 확인', '커밋한 행과 대조']]" />
 
-<p class="op-caption">같은 시험 환경에서 강제 삭제를 두 번 실행한 사례입니다. <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/122">시험 기록</a></p>
-
-</OperatorSlide>
-
-<!--
-[약 1:30]
-첫 번째 강제 삭제에서는 Lab 쪽의 중단이 더 길었습니다. 두 번째 강제 삭제 뒤에는 Lab 쪽에서 새 쓰기 서버가 선출되었고 SQL 쓰기가 재개됐습니다. 공식 Operator 쪽은 31분 뒤 시험을 정리할 때까지 새 쓰기 서버 선출과 쓰기 재개를 관측하지 못했습니다. 이 결과는 해당 시험 구성과 실행에 한정됩니다.
-https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/122
--->
-
----
-
-<OperatorSlide class="op-compact" section="프로젝트 배경">
-
-<h1 class="op-title">장애 뒤 앱은 언제 다시 써도 될까요?</h1>
-<OperatorFlow label="쓰기를 안전하게 재개하는 순서" :steps="[['쓰기 서버가 불확실', '장애 직후 멤버의 상태가 다를 수 있음'], ['관리하는 쓰기 경로 차단', '새 연결과 기존 연결을 모두 끊음', 'project'], ['다시 열 근거 확인', '안전 조건 확인 뒤 쓰기 재개']]" />
-<OperatorFlow label="데이터 복구가 필요한 경우" :steps="[['데이터 볼륨 손실 또는 클러스터 교체'], ['백업으로 재구축 또는 새 클러스터 복원', '', 'storage'], ['SQL로 데이터 확인']]" />
+<p class="op-caption">멤버가 하나라 자동 장애 조치는 없습니다. 장애 뒤 쓰기를 언제 다시 열지는 HA 문제라 v0.2에서 다룹니다.</p>
 
 </OperatorSlide>
 
 <!--
 [약 1:00]
-저희가 풀려는 문제는 운영자가 쓰기를 다시 열 수 있는 시점을 판단하는 일입니다. 불확실한 동안 관리하는 쓰기 연결을 닫고, 안전 근거를 확인한 뒤 엽니다. 재구축과 복원은 SQL로 데이터를 확인할 때까지 검증 범위에 포함합니다.
+멤버가 하나인 v0.1에는 장애가 나도 넘겨받을 멤버가 없습니다. 그래서 v0.1이 다루는 복구는 백업입니다. 데이터 볼륨을 잃거나 클러스터를 바꿔야 하면 백업을 새 클러스터로 복원하고, 커밋한 행이 그대로 있는지 SQL로 확인합니다. 장애 뒤 쓰기를 언제 다시 열지는 HA 문제라 v0.2에서 다룹니다.
 -->
 
 ---
@@ -157,8 +140,8 @@ https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/releases
 <OperatorSlide class="op-compact" section="v0.1 검증">
 
 <h1 class="op-title">기능을 만들기 전에 통과 기준을 정합니다</h1>
-<OperatorFlow label="개발과 검증" :steps="[['기대 동작 정의', '예: 차단 후 쓰기 성공 0건'], ['Kind 자동 시험', '코드 변경마다 빠르게 확인'], ['VM 랩 시험', '전원 차단과 네트워크 장애 재현'], ['같은 후보로 반복', '커밋·이미지·환경을 고정', 'project']]" />
-<OperatorFlow label="시험 근거" :steps="[['장애 전 SQL', '성공 응답을 받은 쓰기 기록'], ['장애 시각과 경로 상태', '차단·재개 시점 기록'], ['복구 후 SQL', '남은 행을 대조해 판정']]" />
+<OperatorFlow label="개발과 검증" :steps="[['기대 동작 정의', '예: 복원한 행 = 커밋한 행'], ['Kind 자동 시험', '코드 변경마다 빠르게 확인'], ['60분 부하 시험', '커밋 기록과 읽기 결과 대조'], ['같은 후보로 반복', '커밋·이미지·환경을 고정', 'project']]" />
+<OperatorFlow label="시험 근거" :steps="[['커밋 기록', '성공 응답을 받은 쓰기'], ['백업과 복원 기록', '객체 위치·digest·소요 시간'], ['복원 후 SQL', '커밋한 행과 대조해 판정']]" />
 
 <p class="op-caption"><a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/126">공개 후보 검증 기준</a></p>
 
@@ -166,7 +149,7 @@ https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/releases
 
 <!--
 [약 1:15]
-먼저 장애와 기대 동작을 정의합니다. 예를 들어 관리형 쓰기 경로를 닫은 뒤에는 성공 응답이 없어야 합니다. Kind는 코드 변경을 빠르게 확인하고, VM 랩에서는 전원과 네트워크 장애를 재현합니다. 복구 뒤에는 장애 전 성공 응답을 기록한 행과 실제 데이터를 대조합니다.
+먼저 기대 동작을 정합니다. 예를 들어 복원한 클러스터에는 백업 전에 커밋한 행이 빠짐없이, 그 행만 있어야 합니다. Kind 자동 시험은 코드 변경을 빠르게 확인하고, 60분 부하 시험은 성공 응답을 받은 쓰기를 기록해 두고 읽기 결과와 대조합니다. 같은 후보로 반복할 때는 커밋, 이미지, 환경을 고정합니다.
 https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/126
 -->
 
@@ -195,7 +178,6 @@ https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/127
 <OperatorSlide class="op-compact" section="v0.1 검증">
 
 <h1 class="op-title">공개 여부는 근거로 정합니다</h1>
-<OperatorFlow label="공개 판단" :steps="[['후보 고정', '커밋·이미지·설치 파일 해시'], ['자동 재현과 검토', '메인테이너가 보고서·로그 검토'], ['추가 점검', '부하·인증·실패한 복원·이미지'], ['Go/No-Go', '근거가 빠지면 공개 보류', 'project']]" />
 <OperatorFlow label="12월 26일 기준 남은 것" :steps="[['재현 검토 기록', '메인테이너가 #127에 기록'], ['시간 기준', '60분 실행 한 번으로 충분한지'], ['이미지 보안', '최종 이미지 검토'], ['공개 승인', '라벨·첫 배포·태그']]" />
 
 <p class="op-caption">2026년 12월 26일 체크포인트는 No-Go(후보 유지)입니다. 발표 전에 결과로 고칩니다. <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/127">재현</a> · <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/94">공개 판단</a></p>
@@ -233,7 +215,7 @@ https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/1035
 <OperatorSlide class="op-compact" section="질의응답">
 
 <h1 class="op-title">질의응답</h1>
-<OperatorFlow label="쓰기 재개 판단" :steps="[['쓰기 경로가 차단된 상태'], ['어떤 근거가 있어야 다시 써도 될까요?']]" />
+<OperatorFlow label="공개 근거" :steps="[['자동 재현과 메인테이너 검토'], ['이 정도면 공개해도 된다고 판단할까요?']]" />
 <OperatorFlow label="복원 완료 판단" :steps="[['백업 복원 작업 완료'], ['어떤 SQL 결과를 보면 성공이라고 판단할까요?']]" />
 <p class="op-caption"><a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator">CUBRID Kubernetes Operator 프로젝트</a> · <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator#a-minimal-example-not-for-production">최소 설치 예시</a></p>
 
@@ -241,7 +223,25 @@ https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/1035
 
 <!--
 [질의응답 6분]
-감사합니다. 장애 뒤 쓰기 재개를 판단할 때 어떤 증거를 확인하는지, 백업 복원 결과를 어떻게 검증하는지 운영 경험을 듣고 싶습니다.
+감사합니다. 데이터베이스 도구를 공개할 때 어떤 근거를 보고 판단하는지, 백업 복원 결과를 어떻게 검증하는지 운영 경험을 듣고 싶습니다.
+-->
+
+---
+
+<OperatorSlide class="op-compact" section="부록 · HA 연구 기록">
+
+<h1 class="op-title">두 번째 장애 뒤 쓰기 복구가 달랐습니다</h1>
+<OperatorFlow label="공식 Operator" :steps="[['첫 번째 강제 삭제', '쓰기 재개'], ['두 번째 강제 삭제', '쓰기 서버 재선출 미관측'], ['31분 뒤 시험 종료', '쓰기 미재개']]" />
+<OperatorFlow label="CUBRID Lab Operator" :steps="[['첫 번째 강제 삭제', '공식 쪽보다 쓰기 중단이 길었음'], ['두 번째 강제 삭제', '새 쓰기 서버 선출'], ['쓰기 재개', 'SQL 성공 응답 확인', 'project']]" />
+
+<p class="op-caption">같은 시험 환경에서 강제 삭제를 두 번 실행한 HA 시험 사례이며, v0.1 공개 근거가 아닙니다. <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/122">시험 기록</a></p>
+
+</OperatorSlide>
+
+<!--
+[약 1:30]
+첫 번째 강제 삭제에서는 Lab 쪽의 중단이 더 길었습니다. 두 번째 강제 삭제 뒤에는 Lab 쪽에서 새 쓰기 서버가 선출되었고 SQL 쓰기가 재개됐습니다. 공식 Operator 쪽은 31분 뒤 시험을 정리할 때까지 새 쓰기 서버 선출과 쓰기 재개를 관측하지 못했습니다. 이 결과는 해당 시험 구성과 실행에 한정됩니다.
+https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/122
 -->
 
 ---

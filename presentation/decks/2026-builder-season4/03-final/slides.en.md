@@ -8,32 +8,32 @@ title: "CUBRID Kubernetes Operator — Final Presentation"
   <BrandMark name="cubrid-kubernetes-operator" alt="CUBRID Lab Operator icon" :height="72" />
   <p class="op-kicker">Builder Season 4 · Final presentation</p>
   <h1 class="op-title">CUBRID K8s Operator</h1>
-  <p class="op-lead">After a database failure, when can the application safely write again?</p>
+  <p class="op-lead">Install CUBRID on Kubernetes, back it up and restore it into a new cluster</p>
   <div class="op-meta"><b>CUBRID Lab</b><span>Yeongseon Choe · Gyeongjun Paik · Co-maintainers</span></div>
 </div>
 
-<OperatorFlow label="Scope of the presentation" :steps="[['Project background'], ['What v0.1 is', '', 'project'], ['How v0.1 is verified']]" />
+<OperatorFlow label="Scope of the presentation" :steps="[['Project background'], ['What v0.1 is', '', 'project'], ['How v0.1 is verified'], ['Next steps']]" />
 
 </OperatorSlide>
 
 <!--
 [about 0:45]
-We are Yeongseon Choe and Gyeongjun Paik, the CUBRID Lab Operator co-maintainers. We'll start with the official Operator and the problem we want to solve, then show what our first release, v0.1, contains and how we verify it.
+We are Yeongseon Choe and Gyeongjun Paik, the CUBRID Lab Operator co-maintainers. We are building an Operator that creates a CUBRID cluster on Kubernetes from one resource, restores backups into a new cluster and checks the data through SQL. We'll start with the official Operator, then show what v0.1, our first release, covers and how we verify it before publishing it.
 -->
 
 ---
 
 <OperatorSlide class="op-session" section="Project background">
 
-<ChapterDivider number="01" title="Project background" subtitle="From the official Operator to the recovery problem we chose" />
+<ChapterDivider number="01" title="Project background" subtitle="From the official Operator to the problem v0.1 solves" />
 
-<OperatorFlow label="Project background" :steps="[['Official Operator'], ['Same test setup'], ['Recovery question', '', 'project']]" />
+<OperatorFlow label="Project background" :steps="[['Official Operator'], ['The problem v0.1 solves', '', 'project']]" />
 
 </OperatorSlide>
 
 <!--
 [about 0:20]
-Start with the components of the official Operator and what each component does.
+Start with the components of the official Operator, then the problem v0.1 solves.
 -->
 
 ---
@@ -59,35 +59,17 @@ A CubridDB custom resource describes the database. The official controller recon
 
 <OperatorSlide class="op-compact op-session" section="Project background">
 
-<h1 class="op-title">Two deletions exposed different recovery behavior</h1>
+<h1 class="op-title">When data is lost, what brings it back?</h1>
 
-<OperatorFlow label="Official Operator" :steps="[['First forced deletion', 'Writes resumed'], ['Second forced deletion', 'No new primary observed'], ['Cleanup at 31 min', 'Writes had not resumed']]" />
+<OperatorFlow label="Recovery in v0.1" :steps="[['Lost volume or replacement cluster'], ['Restore the backup into a new cluster', 'S3-compatible store', 'storage'], ['Verify the data in SQL', 'Compare with the committed rows']]" />
 
-<OperatorFlow label="CUBRID Lab Operator" :steps="[['First forced deletion', 'Longer write interruption than the official Operator'], ['Second forced deletion', 'A new primary was elected'], ['Writes resumed', 'Client received a SQL acknowledgment', 'project']]" />
-
-<p class="op-caption">Observations from this two-deletion test. <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/122">Lab test record</a></p>
-
-</OperatorSlide>
-
-<!--
-[about 1:30]
-We forced primary Pod deletion twice in the same test setup. The Lab Operator saw a longer interruption after the first deletion. After the second deletion, writes resumed with the Lab Operator. In the official Operator run, no new primary had been elected by cleanup, 31 minutes later. These were observations from this particular comparison.
--->
-
----
-
-<OperatorSlide class="op-compact op-session" section="Project background">
-
-<h1 class="op-title">When can the application safely write again?</h1>
-
-<OperatorFlow label="Safe write resumption" :steps="[['Primary uncertain', 'Members can disagree after a failure'], ['Close the managed write path', 'End existing connections and block new ones', 'project'], ['Verify the evidence', 'Reopen once safety conditions are met']]" />
-<OperatorFlow label="When data recovery is needed" :steps="[['Lost volume or replacement cluster'], ['Rebuild or restore from backup', '', 'storage'], ['Verify the data in SQL']]" />
+<p class="op-caption">With one member there is no automatic failover. When writes can resume after a failure is an HA question, handled in v0.2.</p>
 
 </OperatorSlide>
 
 <!--
 [about 1:00]
-A running database Pod alone cannot tell us whether application writes should resume. We want to block writes while the primary is uncertain and show the evidence for reopening. When a volume is lost or a backup is moved to a new cluster, we also need to verify the recovered data.
+In v0.1 there is one member, so no other member takes over after a failure. Recovery in v0.1 is the backup: when a volume is lost or the cluster has to be replaced, the backup is restored into a new cluster, and SQL checks that the committed rows are there. When writes can resume after a failure is an HA question, and v0.2 handles it.
 -->
 
 ---
@@ -169,9 +151,9 @@ Next: how we set what counts as a pass before testing, and how a pinned candidat
 
 <h1 class="op-title">Set the pass criteria before implementation</h1>
 
-<OperatorFlow label="Scenario development method" :steps="[['Define pass criteria', 'For example, zero writes acknowledged after isolation'], ['Automate in Kind', 'Check each code change'], ['Run in the VM lab', 'Observe power-off and network faults'], ['Repeat on a fixed candidate', 'Pin the commit, images and environment', 'project']]" />
+<OperatorFlow label="Scenario development method" :steps="[['Define pass criteria', 'For example, restored rows equal committed rows'], ['Automate in Kind', 'Check each code change'], ['60-minute load run', 'Compare reads with the commit ledger'], ['Repeat on a fixed candidate', 'Pin the commit, images and environment', 'project']]" />
 
-<OperatorFlow label="What each run records" :steps="[['Before the fault', 'Log acknowledged SQL writes'], ['During isolation and recovery', 'Record timing and route status'], ['After recovery', 'Compare the rows through SQL']]" />
+<OperatorFlow label="What each run records" :steps="[['Commit ledger', 'Writes that were acknowledged'], ['Backup and restore record', 'Object location, digest, duration'], ['After the restore', 'Compare the rows through SQL']]" />
 
 <p class="op-caption"><a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/126">Release qualification plan</a> · <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/128">Demo follow-up</a></p>
 
@@ -179,7 +161,7 @@ Next: how we set what counts as a pass before testing, and how a pinned candidat
 
 <!--
 [about 1:15]
-We define passing criteria before implementation. Kind gives us repeatable Kubernetes checks. The VM lab is where we observe power-off and network conditions. We tie the status and elapsed time to the writes that the client actually received an acknowledgment for, and check the data after recovery. The final runs use the same pinned release candidate and test environment.
+We define passing criteria before implementation. For example, a restored cluster must hold every row committed before the backup, and only those rows. Kind gives us repeatable checks for each code change, and the 60-minute load run records every acknowledged write and compares the reads with it. The final runs use the same pinned release candidate and test environment.
 -->
 
 ---
@@ -209,8 +191,6 @@ https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/127
 <OperatorSlide class="op-compact op-session" section="How v0.1 is verified">
 
 <h1 class="op-title">The evidence decides the release</h1>
-
-<OperatorFlow label="Release decision" :steps="[['Pin the candidate', 'Commit, images and installer hash'], ['Automated run, reviewed', 'The maintainer reviews the report and logs'], ['Further checks', 'Load, authentication, failed restore, images'], ['Go/No-Go', 'Missing evidence means no release', 'project']]" />
 
 <OperatorFlow label="Left as of 2026-12-26" :steps="[['Reproduction review', 'Recorded by the maintainer on #127'], ['Duration', 'Whether one 60-minute run is enough'], ['Image security', 'Review of the final images'], ['Release approval', 'Label, first publish, tag']]" />
 
@@ -257,14 +237,33 @@ https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/1035
   <BrandMark name="lockup-horizontal" alt="CUBRID Lab" :height="40" />
 </div>
 
-<OperatorFlow label="When writes can resume" :steps="[['Write route is closed'], ['What evidence would justify reopening?']]" />
+<OperatorFlow label="Release evidence" :steps="[['Automated run, reviewed by the maintainer'], ['Would this be enough to release?']]" />
 <OperatorFlow label="When a restore is complete" :steps="[['Backup restore operation completed'], ['What SQL results would verify success?']]" />
 
 </OperatorSlide>
 
 <!--
 [Q&A 6 min]
-Thank you. We'd like to hear what evidence would convince you that the application can write again and what SQL checks you would require to verify a restore.
+Thank you. We'd like to hear what evidence you look for before releasing a database tool, and what SQL checks you would require to verify a restore.
+-->
+
+---
+
+<OperatorSlide class="op-compact op-session" section="Appendix · HA research record">
+
+<h1 class="op-title">Two deletions exposed different recovery behavior</h1>
+
+<OperatorFlow label="Official Operator" :steps="[['First forced deletion', 'Writes resumed'], ['Second forced deletion', 'No new primary observed'], ['Cleanup at 31 min', 'Writes had not resumed']]" />
+
+<OperatorFlow label="CUBRID Lab Operator" :steps="[['First forced deletion', 'Longer write interruption than the official Operator'], ['Second forced deletion', 'A new primary was elected'], ['Writes resumed', 'Client received a SQL acknowledgment', 'project']]" />
+
+<p class="op-caption">Observations from this two-deletion HA test; not v0.1 release evidence. <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/122">Lab test record</a></p>
+
+</OperatorSlide>
+
+<!--
+[about 1:30]
+We forced primary Pod deletion twice in the same test setup. The Lab Operator saw a longer interruption after the first deletion. After the second deletion, writes resumed with the Lab Operator. In the official Operator run, no new primary had been elected by cleanup, 31 minutes later. These were observations from this particular comparison.
 -->
 
 ---
