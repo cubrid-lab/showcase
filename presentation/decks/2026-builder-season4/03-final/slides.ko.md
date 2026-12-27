@@ -4,162 +4,121 @@ title: "CUBRID Kubernetes Operator — 최종 발표"
 
 <OperatorSlide class="final-talk" section="프로젝트">
 
-<div class="final-hero"><section><p class="op-kicker">빌더 시즌4 최종 발표</p><h1>CUBRID Kubernetes<br>Operator</h1><p class="final-sub">Kubernetes에서 CUBRID를 설치하고 복구 결과까지 검증하는 오픈소스 프로젝트</p><p class="final-team"><b>CUBRID Lab</b><br>최영선, 백경준 / 공동 메인테이너</p></section><BrandMark name="cubrid-kubernetes-operator" alt="CUBRID Kubernetes Operator" :height="184" /></div>
+<div class="final-hero"><section><p class="op-kicker">빌더 시즌4 최종 발표</p><h1>CUBRID Kubernetes<br>Operator</h1><p class="final-sub">Kubernetes에서 CUBRID 데이터베이스를 운영하는 오픈소스 Operator</p><p class="final-team"><b>CUBRID Lab</b><br>최영선, 백경준 / 공동 메인테이너</p></section><BrandMark name="cubrid-kubernetes-operator" alt="CUBRID Kubernetes Operator" :height="184" /></div>
 
 </OperatorSlide>
 
 <!--
 [30초]
-안녕하세요. CUBRID Lab 최영선, 백경준입니다. 이번 시즌에는 CUBRID의 설치 자동화를 넘어서 장애와 복원 결과를 어떻게 확인할지에 집중했습니다. 실제로 해 본 HA 시험, 발견한 한계, 첫 공개 버전의 범위, 그리고 지금 재현할 수 있는 결과를 말씀드리겠습니다.
+안녕하세요. CUBRID Lab 최영선, 백경준입니다. 오늘은 CUBRID를 Kubernetes에서 운영하는 데 어떤 구조가 필요하다고 보았고, 저희가 그 문제를 어떻게 풀었는지, 첫 번째 버전에서 무엇을 만들었는지 소개합니다.
+
+근거:
+https://github.com/cubrid-lab/cubrid-kubernetes-operator
+-->
+---
+
+<OperatorSlide class="final-talk" section="프로젝트 소개">
+
+<h1 class="final-title">CUBRID Kubernetes Operator</h1><p class="final-sub">관계형 DBMS CUBRID를 Kubernetes에서 선언형으로 운영합니다</p><div class="final-path project-flow"><div class="node">사용자<small>원하는 DB 구성 선언</small></div><span class="arr" aria-hidden="true">→</span><div class="node strong">Operator<small>Kubernetes 리소스와 DB 작업 조정</small></div><span class="arr" aria-hidden="true">→</span><div class="node">CUBRID<small>설치·접속·백업·복원</small></div></div><div class="final-columns"><section class="final-panel neutral"><h3>프로젝트 목표</h3><p>DB 운영 작업을 Kubernetes 리소스로 선언하고, 실제 SQL과 데이터로 결과를 확인합니다.</p></section><section class="final-panel"><h3>대상 사용자</h3><p>CUBRID를 Kubernetes에 도입하는 DevOps·플랫폼 엔지니어와 DBA</p></section></div><p class="final-source">근거: <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator">프로젝트 README</a> / <a href="https://github.com/cubrid-lab/showcase/tree/main/events/2026-builder-season4/01-validation">1차 발표</a></p>
+
+</OperatorSlide>
+
+<!--
+[60초]
+CUBRID는 관계형 데이터베이스입니다. Operator는 사용자가 선언한 DB 구성을 실제 Kubernetes 리소스로 조정하는 컨트롤러입니다. 저희는 설치 이후의 접속과 백업 복원까지 자동화하는 것을 목표로 합니다. 독립 오픈소스 프로젝트이며 공식 CUBRID Operator를 대체한다고 주장하지 않습니다.
 
 근거:
 https://github.com/cubrid-lab/cubrid-kubernetes-operator
 https://github.com/cubrid-lab/showcase/tree/main/events/2026-builder-season4/01-validation
-https://github.com/cubrid-lab/showcase/tree/main/events/2026-builder-season4/02-validation
 -->
-
 ---
 
-<OperatorSlide class="final-talk" section="문제">
+<OperatorSlide class="final-talk final-tight" section="문제: 기존 아키텍처">
 
-<h1 class="final-title">Pod가 Ready면 DB도 복구된 걸까?</h1><p class="final-sub">데이터베이스 운영에는 컨테이너 상태보다 더 많은 확인이 필요합니다</p><div class="final-status-pair"><div class="final-status"><h3>Kubernetes</h3><div class="final-big final-good">Ready</div><p>Pod 재생성 / 볼륨 연결</p></div><span class="final-symbol">≠</span><div class="final-status"><h3>CUBRID 운영자</h3><div class="final-big">복구 확인?</div><p>SQL 접근과 커밋된 데이터 확인</p></div></div><div class="final-checks"><div><b>Pod</b>프로세스 가용성</div><div><b>HA 역할</b>역할 확인</div><div><b>SQL</b>실제 읽기·쓰기</div><div><b>데이터</b>복구 후 행 대조</div></div><p class="final-source">근거: <a href="https://github.com/cubrid-lab/showcase/tree/main/events/2026-builder-season4/01-validation">1차 발표</a></p>
+<h1 class="final-title">기존 CUBRID Operator의 구조</h1><p class="final-sub">각 DB Pod에 DB 엔진, CMS, Broker가 함께 배치됩니다</p><StandaloneArchitecture lang="ko" variant="official" /><p class="final-bottom">SQL 접속과 DB 관리 구성 요소가 같은 DB Pod의 생명주기를 공유합니다</p><p class="final-source">근거: <a href="https://github.com/CUBRID/cubrid-operator/blob/develop/docs/broker-endpoint-controller.md">공식 Broker 문서</a> / <a href="https://github.com/cubrid-lab/showcase/tree/main/events/2026-builder-season4/01-validation">1차 발표 구조 비교</a></p>
 
 </OperatorSlide>
 
 <!--
-[55초]
-Kubernetes는 Pod를 재생성하고 볼륨을 연결할 수 있지만 애플리케이션 데이터까지 검증하지는 않습니다. 플랫폼 담당자와 DBA가 같은 장애를 두고 서로 다른 질문을 합니다. 첫 발표에서는 이 간극을 네 가지 확인으로 정리했습니다. HA 역할은 HA 구성에서 필요한 확인이며, 단일 노드에서는 SQL과 데이터에 집중합니다.
+[75초]
+공식 CUBRID Operator는 HA 상태 조회, 스토리지 관리와 백업 기능을 제공합니다. 애플리케이션 SQL은 Broker Service를 거쳐 DB Pod 안의 Broker로 전달됩니다. Operator는 동일 Pod 안의 CMS API와 Pod 내부 명령 실행을 통해 관리합니다. 도식은 각 HA 멤버의 논리적 구조를 설명합니다. 기능 부재 또는 일반적 성능 저하를 주장하지 않습니다.
 
 근거:
-https://github.com/cubrid-lab/showcase/tree/main/events/2026-builder-season4/01-validation
--->
-
----
-
-<OperatorSlide class="final-talk" section="설계">
-
-<h1 class="final-title">공식 Operator와 다른 관리·접속 구조</h1><div class="final-columns"><section class="final-panel neutral"><h3>공식 CUBRID Operator</h3><p>DB Pod 안에 CMS와 Broker</p><div class="final-path"><div class="node ">App</div><span class="arr" aria-hidden="true">→</span><div class="node ">Service</div><span class="arr" aria-hidden="true">→</span><div class="node strong">DB Pod<small>Broker + DB</small></div></div><div class="final-path"><div class="node ">Operator</div><span class="arr" aria-hidden="true">→</span><div class="node ">CMS API</div><span class="arr" aria-hidden="true">→</span><div class="node strong">CUBRID DB</div></div></section><section class="final-panel "><h3>CUBRID Lab Operator</h3><p>SQL 접속과 DB 관리 경로 분리</p><div class="final-path"><div class="node ">App</div><span class="arr" aria-hidden="true">→</span><div class="node ">RW / RO</div><span class="arr" aria-hidden="true">→</span><div class="node strong">Broker Pod<small>DB로 연결</small></div></div><div class="final-path"><div class="node ">Operator</div><span class="arr" aria-hidden="true">→</span><div class="node ">IM API</div><span class="arr" aria-hidden="true">→</span><div class="node strong">CUBRID DB</div></div></section></div><p class="final-bottom">독립 프로젝트의 설계 선택: Instance Manager로 상태·작업을 관리하고 별도 Broker로 SQL을 연결합니다</p><p class="final-source">근거: <a href="https://github.com/CUBRID/cubrid-operator/blob/develop/docs/broker-endpoint-controller.md">공식 Broker 문서</a> / <a href="https://github.com/cubrid-lab/showcase/tree/main/events/2026-builder-season4/01-validation">1차 구조 비교</a></p>
-
-</OperatorSlide>
-
-<!--
-[55초]
-공식 CUBRID Operator는 이미 존재하며 DB Pod 안의 CMS와 Broker를 이용합니다. 저희는 기존 Operator를 대체한다고 주장하지 않습니다. 두 구조의 차이를 설명한 후, 우리 쪽에서는 별도 Broker와 DB 컨테이너 내부 Instance Manager를 이용합니다. 실제 SQL은 Broker에서 DB로 가며 Operator를 통과하지 않습니다. 당시 HA 구조에서는 두 프로젝트 모두 CUBRID 엔진이 역할 선출과 복제를 수행합니다.
-
-근거:
-https://github.com/cubrid-lab/showcase/tree/main/events/2026-builder-season4/01-validation
 https://github.com/CUBRID/cubrid-operator/blob/develop/docs/broker-endpoint-controller.md
-https://github.com/cubrid-lab/cubrid-kubernetes-operator
+https://github.com/cubrid-lab/showcase/tree/main/events/2026-builder-season4/01-validation
 -->
-
 ---
 
-<OperatorSlide class="final-talk" section="개발 과정">
+<OperatorSlide class="final-talk" section="문제: 기존 아키텍처">
 
-<h1 class="final-title">1·2차 검증에서 첫 출시 범위까지</h1><div class="final-timeline"><section><time>10월 / 1차</time><h3>HA 배포와 관찰</h3><p>3멤버 구성, RW/RO 연결, 역할과 상태 확인</p></section><section><time>11월 / 2차</time><h3>장애 실험</h3><p>쓰기 격리, 볼륨 재구축, 백업·복원과 데이터 대조</p></section><section><time>12월 / 최종 준비</time><h3>검증 가능한 첫 버전</h3><p>HA 위험을 분리하고 standalone 후보로 설치·복원 반복</p></section></div><p class="final-bottom">12월 16일, 첫 버전의 범위를 standalone으로 결정했습니다</p><p class="final-source">근거: <a href="https://github.com/cubrid-lab/showcase/tree/main/events/2026-builder-season4/01-validation">1차</a> / <a href="https://github.com/cubrid-lab/showcase/tree/main/events/2026-builder-season4/02-validation">2차</a> / <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/308#issuecomment-7774446264">범위 결정</a></p>
+<h1 class="final-title">왜 다른 구조가 필요한가?</h1><div class="final-feature-table"><div><span>접속</span><b>DB와 Broker의 생명주기 결합</b><p>DB Pod를 교체하면 동일 Pod의 Broker도 교체됩니다.</p></div><div><span>관리</span><b>DB별 상태와 작업 추적</b><p>Pod 상태 외에 DB 상태와 관리 작업의 결과를 알아야 합니다.</p></div><div><span>복구</span><b>실제 SQL과 데이터 확인</b><p>Pod Ready 이후에도 SQL 접속과 데이터 확인이 필요합니다.</p></div></div><p class="final-bottom">DB 운영의 판단 기준을 Pod 상태에서 DB 작업과 SQL 결과까지 확장하는 것이 목표입니다</p><p class="final-source">근거: <a href="https://github.com/cubrid-lab/showcase/tree/main/events/2026-builder-season4/01-validation">1차 구조·문제 정의</a> / <a href="https://github.com/cubrid-lab/showcase/tree/main/events/2026-builder-season4/02-validation">2차 실험 기록</a></p>
 
 </OperatorSlide>
 
 <!--
-[50초]
-1차는 3멤버 HA 배포와 운영 상태를 설명했습니다. 2차는 실제 VM/Kind 시험과 쓰기 격리, 볼륨 손실 재구축을 진행했습니다. 결과를 검토하며 쓰기 차단만으로 확인할 수 없는 승인 데이터의 미반영도 발견했습니다. 12월 16일 standalone 우선으로 범위를 결정했습니다. 처음 계획을 그대로 밀어붙이지 않고 검증한 범위부터 공개하려는 선택입니다.
+[85초]
+공식 Operator도 DB 상태를 확인합니다. 차이는 저희가 접속 계층을 DB Pod에서 분리하고 상태 및 작업 추적을 별도의 IM API와 CR 상태로 구성하려는 설계 선택입니다. 11월 반복 장애 검증에서 첫 장애 공식 12.4초, Lab 22초였고 두 번째는 Lab 첫 쓰기 42.5초, 공식은 31분 관찰 종료 시까지 쓰기 미재개였습니다. 특정 시험 결과일 뿐입니다. 별도 HA 시험의 승격 멤버 미반영 데이터(13행, 최대 73행)는 영구 손실을 뜻하지 않습니다. 이 수치는 본편 기능이나 우위 근거로 사용하지 않습니다.
 
 근거:
 https://github.com/cubrid-lab/showcase/tree/main/events/2026-builder-season4/01-validation
 https://github.com/cubrid-lab/showcase/tree/main/events/2026-builder-season4/02-validation
-https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/308#issuecomment-7774446264
--->
-
----
-
-<OperatorSlide class="final-talk" section="HA 연구">
-
-<h1 class="final-title">강제 삭제를 반복하자 복구 결과가 달라졌습니다</h1><p class="final-sub">11월 25일 VM 비교 시험 / 3멤버 HA 연구 기록</p><div class="final-columns"><section class="final-panel neutral"><h3>첫 번째 장애: 쓰기 중단</h3><div class="final-bar-row"><span>공식</span><div class="final-bar-track"><i style="width:56.36%"></i></div><b>12.4 s</b></div><div class="final-bar-row"><span>Lab</span><div class="final-bar-track"><i class="lab" style="width:100%"></i></div><b>22 s</b></div><p>첫 시험에서는 공식 Operator의 쓰기 중단이 더 짧았습니다</p></section><section class="final-panel "><h3>두 번째 장애: 다시 쓰기</h3><div class="final-stat-two"><div><b class="final-accent">42.5 s</b><p>Lab: 삭제 후 첫 쓰기 성공</p></div><div><b class="final-risk">31 min</b><p>공식: 시험 종료까지 쓰기 미재개</p></div></div><p>멤버 목록 일관성이 역할 선출에 영향을 주는 사례를 관찰했습니다</p></section></div><p class="final-bottom">한 환경의 관측 결과이며 일반적인 성능 우위나 v0.1 기능을 뜻하지 않습니다</p><p class="final-source">근거: <a href="https://github.com/cubrid-lab/showcase/tree/main/events/2026-builder-season4/02-validation">2차 발표 비교 기록</a> / <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/122">VM 랩 기록</a></p>
-
-</OperatorSlide>
-
-<!--
-[65초]
-11월 25일 동일 VM 랩에서 master Pod 강제 삭제를 두 차례씩 수행했습니다. 첫 번째 쓰기 중단은 공식 12.4초, Lab 22초였습니다. 두 번째 Lab의 첫 쓰기 승인은 삭제 후 42.5초이며 최장 승인 간격은 32.8초였습니다. 공식 쪽 31분은 중단 시간이 확정된 것이 아니라 시험 종료까지 쓰기가 재개되지 않은 관측 기간입니다. 서로 다른 지표를 비율로 비교하지 않습니다. 당시 비교에 쓴 공식 이미지 태그는 mutable이었고 네트워크 분할은 포함하지 않았습니다. 공식 프로젝트의 일반적 결함 또는 우위를 주장하지 않습니다.
-
-근거:
-https://github.com/cubrid-lab/showcase/tree/main/events/2026-builder-season4/02-validation
 https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/122
--->
-
----
-
-<OperatorSlide class="final-talk" section="HA 연구">
-
-<h1 class="final-title">차단 전 승인된 데이터가 새 master에 없었습니다</h1><p class="final-sub">11월 HA 연구 / 서로 다른 장애 시험의 관측값</p><div class="final-columns"><section class="final-panel risk"><div class="final-big risk">13행</div><h3>VM 전원 차단</h3><p>복제 정지 후 승인된 13개 행이 승격된 멤버에 없었습니다</p></section><section class="final-panel risk"><div class="final-big risk">최대 73행</div><h3>네트워크 분할</h3><p>승격된 멤버에서 승인된 행의 미반영을 관측했습니다</p></section></div><p class="final-bottom">별도 시험에서 RW Broker를 0개로 줄인 뒤 쓰기 성공 0건. 위 미반영 행은 영구 손실 판정이 아닙니다.</p><p class="final-source">근거: <a href="https://github.com/cubrid-lab/showcase/tree/main/events/2026-builder-season4/02-validation">2차 시험·한계</a> / <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/adr/0005-failover-split-brain.md">HA 설계·결과</a> / <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/702">재현 기록</a></p>
-
-</OperatorSlide>
-
-<!--
-[65초]
-전원 차단 시험에서는 복제를 일부러 멈춘 조건에서 13건을 관측했고 해당 행은 이전 master 디스크에 남았습니다. 네트워크 분할 시험에서는 승격된 멤버에 최대 73건이 미반영된 사례가 있었습니다. 서로 다른 장애와 관측 시점입니다. 영구적 또는 전체 멤버의 데이터 손실로 단정하지 않습니다. 별도의 쓰기 격리 유지 시험에서는 차단 후 성공 0건을 확인했지만, Operator가 DB 엔진 복제와 모든 직접 연결을 완전히 차단한다는 뜻이 아닙니다. 이 차이가 안전한 출시 범위를 좁힌 이유입니다.
-
-근거:
-https://github.com/cubrid-lab/showcase/tree/main/events/2026-builder-season4/02-validation
-https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/adr/0005-failover-split-brain.md
 https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/702
-https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/122
 -->
-
 ---
 
-<OperatorSlide class="final-talk" section="v0.1 결정">
+<OperatorSlide class="final-talk final-tight" section="해결: 우리 아키텍처">
 
-<h1 class="final-title">첫 버전은 검증 가능한 단일 멤버부터</h1><div class="final-columns"><section class="final-panel "><h3>v0.1 / Standalone</h3><div class="final-big ">멤버 1개</div><ul class="final-list"><li>선언형 설치 및 RW/RO 접속</li><li>S3 백업과 새 클러스터 복원</li><li>SQL 행 대조로 복원 검증</li></ul></section><section class="final-panel neutral"><h3>v0.2 / HA 연구</h3><div class="final-big ">멤버 3개</div><ul class="final-list"><li>자동 장애 조치 및 쓰기 격리</li><li>볼륨 손실 후 멤버 재구축</li><li>VM·네트워크 장애와 데이터 검증</li></ul></section></div><p class="final-bottom">v0.1은 기존 HA 환경에 덮어쓰지 않는 실험적 버전입니다</p><p class="final-source">근거: <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/308#issuecomment-7774446264">12/16 범위 결정</a> / <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/releases/v0.1.0.md">릴리스 초안</a></p>
+<h1 class="final-title">DB 관리와 SQL 접속을 분리했습니다</h1><p class="final-sub">v0.1 구현 구조: Instance Manager와 독립 RW/RO Broker</p><StandaloneArchitecture lang="ko" variant="lab" /><p class="final-bottom">Operator는 DB·Broker 리소스를 조정하고 SQL은 Broker에서 DB로 직접 전달됩니다</p><p class="final-source">근거: <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/operations/README.md">설치·운영 가이드</a> / <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/operations/backup-restore.md">백업·복원</a></p>
 
 </OperatorSlide>
 
 <!--
-[50초]
-12월 16일 결정한 범위입니다. Standalone에는 자동 failover가 없고 노드, 볼륨 장애에서는 중단됩니다. S3 백업을 사용해 새 클러스터를 구성하고 데이터가 백업 시점과 일치하는지 확인합니다. HA 기능 연구를 폐기한 것이 아니라 안전 조건과 장애 검증을 v0.2로 이동했습니다. 첫 버전은 검증된 환경만을 대상으로 합니다.
+[95초]
+DB Pod 안에는 CUBRID 11.4와 Instance Manager가 같이 있습니다. RW와 RO Broker는 별도 Deployment로 구성되어 각각 Service를 제공합니다. 두 접속 경로 모두 standalone DB 하나로 연결합니다. Operator는 IM API로 상태와 관리 작업을 요청하고 Broker 및 StatefulSet을 조정합니다. 백업 파일을 S3 호환 객체 저장소로 저장하고 새 클러스터를 복원합니다. SQL은 Operator를 통과하지 않습니다. Broker를 분리했다고 해서 단일 DB 장애가 자동 복구되거나 접속이 무중단이라는 뜻은 아닙니다.
+
+근거:
+https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/releases/v0.1.0.md
+https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/testing/v0.1-reproduction-kit.md
+https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/operations/backup-restore.md
+-->
+---
+
+<OperatorSlide class="final-talk" section="해결: 우리 아키텍처">
+
+<h1 class="final-title">기존 방식과 달라진 점</h1><table class="final-compare-table"><thead><tr><th>구분</th><th>기존 공식 Operator</th><th>CUBRID Lab Operator</th></tr></thead><tbody><tr><th>DB 관리</th><td>CMS API, Pod 내부 명령</td><td>Instance Manager API</td></tr><tr><th>SQL 접속</th><td>DB Pod 내부 Broker</td><td>별도 RW/RO Broker Deployment</td></tr><tr><th>구성 방식</th><td>DB Pod에 관리·접속 구성 요소 배치</td><td>DB와 Broker가 별도 리소스</td></tr><tr><th>백업 운영</th><td>예약 백업 제공</td><td>CubridBackup CR 및 S3 매니페스트</td></tr></tbody></table><p class="final-bottom">HA 구성에서 역할 선출과 복제는 두 방식 모두 CUBRID 엔진이 담당합니다</p><p class="final-source">근거: <a href="https://github.com/cubrid-lab/showcase/tree/main/events/2026-builder-season4/01-validation">1차 구조 비교</a> / <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/testing/v0.1-reproduction-kit.md">v0.1 재현 가이드</a></p>
+
+</OperatorSlide>
+
+<!--
+[60초]
+핵심 차이 세 가지는 접속 계층 분리, Instance Manager 기반 DB 관리와 운영 검증입니다. 공식 Operator에도 백업 및 DB 상태 관리가 있습니다. 저희가 보장하려는 범위는 설계와 실제 시험에서 확인한 동작입니다. SQL과 데이터 검증은 E2E 또는 사용자가 실행하며 Operator 자체가 임의의 DB 데이터 무결성을 자동 증명하지 않습니다.
+
+근거:
+https://github.com/cubrid-lab/showcase/tree/main/events/2026-builder-season4/01-validation
+https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/releases/v0.1.0.md
+https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/testing/v0.1-reproduction-kit.md
+-->
+---
+
+<OperatorSlide class="final-talk final-tight" section="v0.1 구현 성과">
+
+<h1 class="final-title">v0.1에서 구현한 기능</h1><p class="final-sub">첫 번째 버전은 단일 DB 멤버의 설치부터 새 클러스터 복원까지 지원합니다</p><div class="final-feature-table"><div><span>설치</span><b>CubridCluster</b><p>YAML 기반 DB·StatefulSet·Service 생성, 상태 확인, PVC 보존</p></div><div><span>접속</span><b>별도 RW / RO Broker</b><p>쓰기와 읽기 전용 SQL 접속 제공</p></div><div><span>백업</span><b>CubridBackup</b><p>S3 호환 저장소에 Full 백업, 매니페스트·digest 기록</p></div><div><span>복원</span><b>새 CubridCluster</b><p>백업에서 독립 클러스터 복원, SQL로 결과 확인</p></div></div><p class="final-source">근거: <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/releases/v0.1.0.md">v0.1 릴리스 노트 초안</a> / <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/testing/v0.1-reproduction-kit.md">재현 가이드</a></p>
+
+</OperatorSlide>
+
+<!--
+[85초]
+12월 16일 첫 공개 범위를 standalone으로 결정했습니다. 기존 HA에 덮어 설치하지 않습니다. v0.1은 CUBRID 11.4의 새 standalone, linux/amd64 Kind, node-local RWO 구성에서 검증했습니다. 자동 장애 조치와 HA 안전 검증은 v0.2로 이관했습니다. 12월 27일 기준 출시 전 후보이며 공식 출시 승인은 별도입니다.
 
 근거:
 https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/308#issuecomment-7774446264
 https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/releases/v0.1.0.md
--->
-
----
-
-<OperatorSlide class="final-talk" section="아키텍처">
-
-<h1 class="final-title">v0.1의 실제 아키텍처</h1><p class="final-sub">Operator는 관리 작업을 조정하고 애플리케이션 SQL은 Broker를 통해 전달됩니다</p><StandaloneArchitecture lang="ko" /><p class="final-source">근거: <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/operations/README.md">설치·운영 가이드</a> / <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/operations/backup-restore.md">백업·복원 문서</a></p>
-
-</OperatorSlide>
-
-<!--
-[65초]
-사용자는 CubridCluster와 CubridBackup 두 CR을 선언합니다. Operator는 StatefulSet과 별도의 Broker 리소스, Service, 보안 설정을 조정하고 DB 컨테이너 안의 Instance Manager를 관리합니다. SQL은 -rw/-ro Service와 Broker를 지나 CUBRID로 전달됩니다. RO는 같은 DB를 조회하고 쓰기를 거부합니다. Instance Manager가 S3 호환 오브젝트 저장소에 백업을 만들고 새 클러스터의 복원을 준비합니다. 앱과 저장소의 물리 배치는 고정되지 않습니다. 기존 HA와 섞지 않습니다.
-
-근거:
-https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/releases/v0.1.0.md
 https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/testing/v0.1-reproduction-kit.md
 -->
-
 ---
 
-<OperatorSlide class="final-talk" section="구현 기능">
-
-<h1 class="final-title">선언형 리소스로 운영 작업을 연결합니다</h1><div class="final-columns"><section class="final-panel "><h3>CubridCluster</h3><div class="final-path"><div class="node strong">설치<small>spec</small></div><span class="arr" aria-hidden="true">→</span><div class="node ">상태<small>Conditions</small></div><span class="arr" aria-hidden="true">→</span><div class="node ">접속<small>RW / RO</small></div></div><p>단일 DB 생성, Pod 재조정, PVC 보존 정책 적용</p></section><section class="final-panel neutral"><h3>CubridBackup</h3><div class="final-path"><div class="node strong">백업 요청<small>spec</small></div><span class="arr" aria-hidden="true">→</span><div class="node ">S3<small>manifest</small></div><span class="arr" aria-hidden="true">→</span><div class="node ">복원<small>new cluster</small></div></div><p>백업 상태·파일·digest를 기록하고 새 클러스터로 복원</p></section></div><p class="final-bottom">복원 성공 기준은 백업 시점의 데이터와 SQL 접속입니다</p><p class="final-source">근거: <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/testing/v0.1-reproduction-kit.md">후보 재현 가이드</a></p>
-
-</OperatorSlide>
-
-<!--
-[45초]
-주요 구현을 운영 관점으로 설명합니다. 클러스터를 선언하고, 상태와 접속 조건을 확인합니다. Pod 교체에서도 Retain PVC를 유지하는 동작을 확인했습니다. 백업에서는 CR을 생성해 작업을 완료하고 manifest digest를 기록합니다. 복원은 새 CubridCluster만을 지원하며 백업 뒤의 쓰기는 복원 범위가 아닙니다. SQL 데이터 대조는 E2E 및 사용자가 실행하는 확인으로, Operator가 자동으로 모든 데이터를 증명하지는 않습니다.
-
-근거:
-https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/testing/v0.1-reproduction-kit.md
-https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/releases/v0.1.0.md
--->
-
----
-
-<OperatorSlide class="final-talk final-tight" section="데모 / 설치">
+<OperatorSlide class="final-talk final-tight" section="v0.1 데모 / 설치">
 
 <h1 class="final-title">데모: CUBRID 설치와 RW/RO 연결</h1><div class="final-demo"><div class="final-terminal"><header>실제 source-cluster.yaml 일부</header><pre>apiVersion: database.cubrid.io/v1alpha1&#10;kind: CubridCluster&#10;metadata:&#10;  name: source&#10;spec:&#10;  databases:&#10;  - name: appdb&#10;  highAvailability:&#10;    enabled: false&#10;  topology:&#10;    promotableMembers: 1&#10;    readReplicas: 0&#10;  version: "11.4" </pre></div><div class="final-terminal"><header>실제 실행 로그 발췌</header><pre>cubridcluster.database.cubrid.io/source created&#10;HAReady  False  HADisabled&#10;<strong>Ready  True  ClusterReady</strong>&#10;<strong>Source cluster ready after  30 s</strong>&#10;&#10;write through -rw committed&#10;read through -ro: [(1, 'through-rw')]&#10;<span class="warning">write through -ro refused: ... errno=-581</span>&#10;<strong>BROKER-CHECK-OK</strong></pre></div></div><p class="final-source">근거: <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/actions/runs/51809340321">2026-12-25 UTC 자동 실행 1 / 설치·SQL 로그</a> / <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/actions/runs/51809340321/artifacts/17858425880">원본 ZIP</a></p><p class="final-source">로그 발췌 화면입니다. YAML 일부 및 오류 메시지를 줄여 표시합니다.</p>
 
@@ -174,10 +133,9 @@ https://github.com/cubrid-lab/cubrid-kubernetes-operator/actions/runs/5180934032
 https://github.com/cubrid-lab/cubrid-kubernetes-operator/actions/runs/51809340321/artifacts/17858425880
 https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/testing/v0.1-reproduction-kit.md
 -->
-
 ---
 
-<OperatorSlide class="final-talk final-tight" section="데모 / 백업·복원">
+<OperatorSlide class="final-talk final-tight" section="v0.1 데모 / 백업·복원">
 
 <h1 class="final-title">데모: S3 백업에서 새 클러스터 복원</h1><div class="final-path"><div class="node ">source<small>원본 DB</small></div><span class="arr" aria-hidden="true">→</span><div class="node ">CubridBackup<small>Full 백업</small></div><span class="arr" aria-hidden="true">→</span><div class="node strong">S3<small>manifest + digest</small></div><span class="arr" aria-hidden="true">→</span><div class="node ">restored<small>독립 새 DB</small></div></div><div class="final-demo"><div class="final-terminal"><header>백업 로그 발췌</header><pre>cubridbackup.database.cubrid.io/backup-1 created&#10;<strong>ok: backup phase is 'Completed'</strong>&#10;ok: backup Ready condition is 'True'&#10;<strong>Backup completed after  11 s</strong></pre></div><div class="final-terminal"><header>복원 로그 발췌</header><pre>BootstrapReady  True  RecoveryComplete&#10;Ready  True  ClusterReady&#10;<strong>Restored cluster ready after  18 s</strong>&#10;ok: bootstrap mode is 'Recovery'</pre></div></div><p class="final-bottom">11초와 18초는 작은 테스트 데이터에서의 관측값입니다. 운영 RTO는 아닙니다</p><p class="final-source">근거: <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/actions/runs/51809340321/artifacts/17858425880">실행 1 원본 로그 (step 9, step 10)</a></p>
 
@@ -191,10 +149,9 @@ https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/testing/
 https://github.com/cubrid-lab/cubrid-kubernetes-operator/actions/runs/51809340321
 https://github.com/cubrid-lab/cubrid-kubernetes-operator/actions/runs/51809340321/artifacts/17858425880
 -->
-
 ---
 
-<OperatorSlide class="final-talk final-tight" section="데모 / SQL 검증">
+<OperatorSlide class="final-talk final-tight" section="v0.1 데모 / SQL 검증">
 
 <h1 class="final-title">데모: 복원된 데이터와 원본을 SQL로 대조</h1><p class="final-sub">SELECT id, note FROM install_check ORDER BY id;</p><div class="final-rows"><section><h3>원본 (복원 후에도 유지)</h3><table><thead><tr><th>id</th><th>note</th></tr></thead><tbody><tr><td>1</td><td>installed</td></tr><tr><td>2</td><td>before backup</td></tr></tbody></table></section><section><h3>새 복원 클러스터</h3><table><thead><tr><th>id</th><th>note</th></tr></thead><tbody><tr><td>1</td><td>installed</td></tr><tr><td>2</td><td>before backup</td></tr></tbody></table></section></div><div class="final-terminal"><header>복원된 DB에 별도 쓰기 — 실제 로그 발췌</header><pre>1 row affected. (0.005000 sec) Committed. (0.000000 sec)&#10;<strong>ok: rows of restore_check on restored-0 is '1|'after-restore-20261225T155002Z''</strong></pre></div><p class="final-bottom">행 1, 2 일치 / 새 DB 쓰기 성공 / 원본 행 유지</p><p class="final-source">근거: <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/actions/runs/51809340321/artifacts/17858425880">실행 1 step 10 SQL 로그</a></p>
 
@@ -208,59 +165,54 @@ https://github.com/cubrid-lab/cubrid-kubernetes-operator/actions/runs/5180934032
 https://github.com/cubrid-lab/cubrid-kubernetes-operator/actions/runs/51809340321
 https://github.com/cubrid-lab/cubrid-kubernetes-operator/actions/runs/51809340321/artifacts/17858425880
 -->
-
 ---
 
-<OperatorSlide class="final-talk final-tight" section="검증 결과">
+<OperatorSlide class="final-talk" section="v0.1 구현 성과">
 
-<h1 class="final-title">같은 후보로 세 번 재현했습니다</h1><p class="final-sub">Linux/amd64 Kind, Kubernetes v1.37.0 / 12월 25일 UTC</p><div class="final-columns"><section class="final-panel "><div class="final-big ">33/33</div><h3>자동 재현 단계 통과</h3><div class="final-runs"><div class="final-run"><span>실행 1</span><div class="final-ticks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span>11/11</span></div><div class="final-run"><span>실행 2</span><div class="final-ticks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span>11/11</span></div><div class="final-run"><span>실행 3</span><div class="final-ticks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span>11/11</span></div></div><p>새로운 Kind 환경에서 11단계씩 3회</p></section><section class="final-panel neutral"><h3>60분 SQL 부하 시험 보고</h3><div class="final-stat-two"><div><b class="final-accent">3,600</b><p>승인된 커밋</p></div><div><b class="final-accent">238/238</b><p>읽기 확인</p></div></div><p>컨테이너 재시작 0회 보고. 원본 기록의 메인테이너 검토 대기</p></section></div><p class="final-bottom">자동 실행 기록은 확인했습니다. 장시간 시험과 출시 승인은 별도입니다</p><p class="final-source">근거: <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/127#issuecomment-8107100623">3회 실제 ZIP·로그 검증 기록</a> / <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/126#issuecomment-8087714965">60분 시험 보고</a></p>
+<h1 class="final-title">구현한 기능을 반복 재현했습니다</h1><p class="final-sub">2026년 12월 25일 UTC, 동일 후보 및 새 Kind 클러스터 3개</p><div class="final-results"><section class="final-panel"><div class="final-big final-good">33/33</div><h3>자동 검증 단계 통과</h3><div class="final-runs"><div class="final-run"><span>실행 1</span><div class="final-ticks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span>11/11</span></div><div class="final-run"><span>실행 2</span><div class="final-ticks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span>11/11</span></div><div class="final-run"><span>실행 3</span><div class="final-ticks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span>11/11</span></div></div></section><section class="final-panel neutral"><h3>검증한 운영 흐름</h3><ul class="final-list"><li>DB 설치 및 Ready 확인</li><li>RW 쓰기·RO 조회 및 쓰기 거부</li><li>Full 백업·새 DB 복원·SQL 행 대조</li><li>원본 유지 및 복원 DB 별도 쓰기</li></ul></section></div><p class="final-source">근거: <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/127#issuecomment-8107100623">3회 재현 증거</a> / <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/actions/runs/51809340321/artifacts/17858425880">실행 1 원본</a></p>
 
 </OperatorSlide>
 
 <!--
 [65초]
-동일한 고정 후보 7bade1c3와 installer SHA-256 185503d0…e6ec0, 이미지 digest를 3개 실행 ZIP과 원본 로그에서 교차 확인했습니다. 세 실행의 11/11 단계 총 33/33, 3/3 성공 기록입니다. 60분 시험은 다른 1회 에이전트 실행 보고로 3600.6초, 승인 커밋 3600, 읽기 확인 238, 재시작 0이 보고됐습니다. 아직 실제 메인테이너는 원본 로그와 수동 실패 조건 검증 증거를 승인하지 않았습니다. 시험량의 승인은 결과 승인과 다르며 24시간 시험은 하지 않았습니다. 12월 24일 별도 arm64/Rosetta 리허설은 도중 보조·문서 변경이 있어 3회 amd64 자동 재현에 합하지 않았습니다.
+동일 고정 후보 7bade1c3의 실제 3회 자동실행 ZIP을 검증했습니다. 하나의 고정 후보를 세 환경에서 재현했으며 운영 수준 SLA나 무손실 HA를 입증하지 않습니다. 별도 60분 에이전트 보고는 승인 커밋 3600, 읽기 확인 238/238, 재시작 0이며 실제 메인테이너 원본 검토 대기입니다. 12월 27일 기준 #94/#126/#127 출시 검토는 그대로 남습니다.
 
 근거:
-https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/127#issuecomment-8080914480
 https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/127#issuecomment-8107100623
 https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/126#issuecomment-8087714965
 https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/94#issuecomment-8107110049
 -->
-
 ---
 
-<OperatorSlide class="final-talk" section="로드맵">
+<OperatorSlide class="final-talk" section="향후 계획">
 
-<h1 class="final-title">다음 단계: 첫 공개 후 HA 검증 확대</h1><div class="final-columns"><section class="final-panel "><h3>v0.1 / 출시 후보</h3><ul class="final-list"><li>CUBRID 11.4, linux/amd64, K8s 1.37 시험 환경</li><li>새 standalone, node-local RWO만 검증</li><li>전송 암호화 없음, CSI 미검증, foreground 삭제 결함</li></ul></section><section class="final-panel neutral"><h3>v0.2 / 연구 목표</h3><ul class="final-list"><li>3멤버 HA 복구 및 관리형 쓰기 격리</li><li>볼륨 손실과 VM·네트워크 장애 검증</li><li>실사용자 피드백과 지원 환경 확대</li></ul></section></div><p class="final-bottom">12월 27일 기준: 출시 전 후보. 검증 증거와 메인테이너 승인 후 공개 여부를 결정합니다</p><p class="final-source">근거: <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/releases/v0.1.0.md">v0.1 릴리스 초안</a> / <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/ROADMAP.md">로드맵</a></p>
+<h1 class="final-title">v0.1 이후 로드맵</h1><div class="final-roadmap"><section><h3>v0.1</h3><p class="road-status">Standalone</p><ul class="final-list"><li>설치·백업·복원 첫 공개</li><li>사용자 문서와 설치 경험 개선</li></ul></section><section><h3>v0.2</h3><p class="road-status">HA</p><ul class="final-list"><li>3멤버 HA 및 관리형 쓰기 격리</li><li>볼륨 손실 후 멤버 재구축</li><li>VM 장애·네트워크 분할 검증</li></ul></section><section><h3>이후</h3><p class="road-status">사용 환경 확대</p><ul class="final-list"><li>사용자 피드백 기반 개선</li><li>스토리지·배포 환경 검증 확대</li></ul></section></div><p class="final-bottom">v0.1은 12월 27일 기준 출시 후보이며, HA는 향후 검증 목표입니다</p><p class="final-source">근거: <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/ROADMAP.md">로드맵</a> / <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/milestone/2">v0.2 마일스톤</a> / <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/releases/v0.1.0.md">릴리스 초안</a></p>
 
 </OperatorSlide>
 
 <!--
-[60초]
-2026-12-27 기준 아직 No-Go입니다. 후보는 유지합니다. 발표 전 실제 결과로 이 문장을 갱신해야 합니다. #1269 문서 검증 보완 PR의 머지는 릴리스 승인과 다릅니다. 머지 이후 main HA E2E 1건 실패는 별도로 조사/판단해야 하고, #126과 #127의 실제 메인테이너 증거 검토 및 보안·설치·삭제 조건, #94 최종 승인도 남아 있습니다. #1257 foreground 삭제 결함은 미수정, 기본 background 삭제만 검증했습니다. 운영환경 지원이나 HA 안정성을 약속하지 않습니다.
+[80초]
+v0.1 릴리스 후보는 검증 증거와 실제 메인테이너 승인 후 공개 여부를 결정합니다. 12월 27일 #1269 머지 뒤 별도 main HA E2E 실패와 #94/#126/#127 승인 조건이 남아 있습니다. v0.1은 전송 암호화 없음, CSI 미검증, foreground 삭제 결함이 있으며 운영 HA를 지원하지 않습니다. 발표 전 출시 상태를 갱신합니다. v0.2는 CUBRID 자체 HA 기반 복제와 선출에 대한 쓰기 격리, VM·네트워크 장애 검증을 진행합니다. 이후 지원 환경 확대는 사용자 수요 및 검증에 따라 추진하는 방향이며 특정 버전을 약속하지 않습니다.
 
 근거:
-https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/94#issuecomment-8107110049
-https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/releases/v0.1.0.md
-https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/1257
+https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/ROADMAP.md
 https://github.com/cubrid-lab/cubrid-kubernetes-operator/milestone/2
-https://github.com/cubrid-lab/cubrid-kubernetes-operator/actions/runs/52045614264
+https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/releases/v0.1.0.md
+https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/94#issuecomment-8107110049
+https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/1257
 -->
-
 ---
 
 <OperatorSlide class="final-talk" section="질의응답">
 
-<div class="final-closing"><BrandMark name="lockup-horizontal" alt="CUBRID Lab" :height="35" /><h1>복구는 SQL과 데이터로<br>확인합니다</h1><p class="final-sub">CUBRID Kubernetes Operator의 첫 단계는 설치부터 새 클러스터 복원까지 재현 가능한 운영 흐름입니다</p><div class="final-bottom"><a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator">github.com/cubrid-lab/cubrid-kubernetes-operator</a></div><p class="final-sub"><b>Q&amp;A</b> / 사용자 피드백과 기여를 기다립니다</p><p class="final-notice">CUBRID Lab은 CUBRID Corporation 및 공식 CUBRID 프로젝트와 제휴·후원·보증 관계가 없는 독립 프로젝트입니다. CUBRID는 해당 권리자의 상표입니다.</p></div>
+<div class="final-closing"><BrandMark name="lockup-horizontal" alt="CUBRID Lab" :height="35" /><h1>CUBRID를 Kubernetes에서<br>함께 운영합니다</h1><p class="final-sub">v0.1 설치·접속·백업·복원부터 시작해 HA 검증으로 확장합니다</p><div class="final-bottom"><a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator">github.com/cubrid-lab/cubrid-kubernetes-operator</a></div><p class="final-sub"><b>Q&amp;A</b> / 사용자 피드백과 기여를 기다립니다</p><p class="final-notice">CUBRID Lab은 CUBRID Corporation 및 공식 CUBRID 프로젝트와 제휴·후원·보증 관계가 없는 독립 프로젝트입니다. CUBRID는 해당 권리자의 상표입니다.</p></div>
 
 </OperatorSlide>
 
 <!--
-[35초]
-오늘의 핵심은 Kubernetes 상태와 데이터베이스 데이터의 복구를 함께 확인하는 것입니다. HA 연구에서 실패 조건을 발견했고, 먼저 standalone을 재현 가능하게 만드는 방향으로 범위를 정했습니다. Kubernetes 환경에서 CUBRID를 운영하거나 Operator 복구를 연구하는 분들의 피드백과 기여를 환영합니다. 질문 받겠습니다.
+[30초]
+CUBRID Lab은 DB 관리와 SQL 접속을 분리한 구조를 갖춘 Operator를 개발했고, 단일 DB 설치부터 새 클러스터 복원까지 반복 검증했습니다. Kubernetes에서 CUBRID를 운영하거나 Operator를 개발하는 분들의 피드백과 기여를 환영합니다. 질문 받겠습니다.
 
 근거:
 https://github.com/cubrid-lab/cubrid-kubernetes-operator
-https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/testing/v0.1-reproduction-kit.md
 -->

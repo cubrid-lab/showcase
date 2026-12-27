@@ -716,3 +716,31 @@
 .slidev-layout.showcase-deck.operator-deck.op-final .final-talk.final-tight .final-terminal header { padding: 8px 14px; }
 .slidev-layout.showcase-deck.operator-deck.op-final .final-talk.final-tight .final-terminal pre { padding: 10px 15px; line-height: 1.36; }
 .slidev-layout.showcase-deck.operator-deck.op-final .final-talk.final-tight .final-bottom { padding: 9px 16px; font-size: 19px; }
+
+/* Final presentation: problem, solution, implemented features, roadmap. */
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .project-flow .node { min-height: 105px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-feature-table { display: grid; gap: 0; border-top: 2px solid var(--blue); }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-feature-table > div {
+  display: grid; grid-template-columns: .63fr 1.35fr 2fr; gap: 20px; align-items: center;
+  border-bottom: 1px solid var(--line); padding: 15px 10px;
+}
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-feature-table span { font-size: 17px; color: var(--blue); font-weight: 700; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-feature-table b { font-size: 21px; line-height: 1.3; font-weight: 750; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-feature-table p { color: var(--muted); font-size: 18px; line-height: 1.35; margin: 0; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-compare-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 19px; line-height: 1.28; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-compare-table th,
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-compare-table td { padding: 13px 15px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-compare-table thead th { background: #eef2f7; font-weight: 750; color: var(--ink); }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-compare-table th:first-child { width: 20%; color: var(--blue); font-weight: 700; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-compare-table th:last-child,
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-compare-table td:last-child { background: #edf5fb; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-results { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-results .final-list { gap: 18px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-roadmap { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 24px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-roadmap section { border-top: 3px solid var(--blue); padding-top: 13px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-roadmap section:last-child { border-top-color: var(--line); }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-roadmap h3 { font-size: 37px; font-weight: 800; color: var(--blue); margin: 0; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-roadmap .road-status { color: var(--muted); font-size: 19px; font-weight: 650; margin: 5px 0 17px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-roadmap .final-list li { font-size: 18px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-roadmap .final-list { gap: 12px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk.final-tight .final-feature-table > div { padding-block: 12px; }
