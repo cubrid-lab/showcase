@@ -35,7 +35,7 @@ https://github.com/cubrid-lab/showcase/tree/main/events/2026-builder-season4/01-
 
 <OperatorSlide class="final-talk final-tight" section="문제: 기존 아키텍처">
 
-<h1 class="final-title">기존 CUBRID Operator의 구조</h1><p class="final-sub">각 DB Pod에 DB 엔진, CMS, Broker가 함께 배치됩니다</p><StandaloneArchitecture lang="ko" variant="official" /><p class="final-bottom">SQL 접속과 DB 관리 구성 요소가 같은 DB Pod의 생명주기를 공유합니다</p><p class="final-source">근거: <a href="https://github.com/CUBRID/cubrid-operator/blob/develop/docs/broker-endpoint-controller.md">공식 Broker 문서</a> / <a href="https://github.com/cubrid-lab/showcase/tree/main/events/2026-builder-season4/01-validation">1차 발표 구조 비교</a></p>
+<h1 class="final-title">기존 CUBRID Operator의 구조</h1><p class="final-sub">각 DB Pod에 DB 엔진, CMS, Broker가 함께 배치됩니다</p><StandaloneArchitecture lang="ko" variant="official" /><p class="final-bottom">SQL 접속과 DB 관리 구성 요소가 같은 DB Pod의 생명주기를 공유합니다</p><p class="final-source">근거: <a href="https://github.com/CUBRID/cubrid-operator">https://github.com/CUBRID/cubrid-operator</a> / <a href="https://github.com/CUBRID/cubrid-operator/blob/develop/docs/broker-endpoint-controller.md">공식 Broker 문서</a> / <a href="https://github.com/cubrid-lab/showcase/tree/main/events/2026-builder-season4/01-validation">1차 발표 구조 비교</a></p>
 
 </OperatorSlide>
 
@@ -44,6 +44,7 @@ https://github.com/cubrid-lab/showcase/tree/main/events/2026-builder-season4/01-
 공식 CUBRID Operator는 HA 상태 조회, 스토리지 관리와 백업 기능을 제공합니다. 애플리케이션 SQL은 Broker Service를 거쳐 DB Pod 안의 Broker로 전달됩니다. Operator는 동일 Pod 안의 CMS API와 Pod 내부 명령 실행을 통해 관리합니다. 도식은 각 HA 멤버의 논리적 구조를 설명합니다. 기능 부재 또는 일반적 성능 저하를 주장하지 않습니다.
 
 근거:
+https://github.com/CUBRID/cubrid-operator
 https://github.com/CUBRID/cubrid-operator/blob/develop/docs/broker-endpoint-controller.md
 https://github.com/cubrid-lab/showcase/tree/main/events/2026-builder-season4/01-validation
 -->

@@ -35,7 +35,7 @@ https://github.com/cubrid-lab/showcase/tree/main/events/2026-builder-season4/01-
 
 <OperatorSlide class="final-talk final-tight" section="Problem: existing architecture">
 
-<h1 class="final-title">Existing CUBRID Operator architecture</h1><p class="final-sub">The database engine, CMS and Broker share each DB Pod</p><StandaloneArchitecture lang="en" variant="official" /><p class="final-bottom">SQL access and database management components share the DB Pod lifecycle</p><p class="final-source">Sources: <a href="https://github.com/CUBRID/cubrid-operator/blob/develop/docs/broker-endpoint-controller.md">Official Broker documentation</a> / <a href="https://github.com/cubrid-lab/showcase/tree/main/events/2026-builder-season4/01-validation">First architecture comparison</a></p>
+<h1 class="final-title">Existing CUBRID Operator architecture</h1><p class="final-sub">The database engine, CMS and Broker share each DB Pod</p><StandaloneArchitecture lang="en" variant="official" /><p class="final-bottom">SQL access and database management components share the DB Pod lifecycle</p><p class="final-source">Sources: <a href="https://github.com/CUBRID/cubrid-operator">https://github.com/CUBRID/cubrid-operator</a> / <a href="https://github.com/CUBRID/cubrid-operator/blob/develop/docs/broker-endpoint-controller.md">Official Broker documentation</a> / <a href="https://github.com/cubrid-lab/showcase/tree/main/events/2026-builder-season4/01-validation">First architecture comparison</a></p>
 
 </OperatorSlide>
 
@@ -44,6 +44,7 @@ https://github.com/cubrid-lab/showcase/tree/main/events/2026-builder-season4/01-
 The official CUBRID Operator provides HA status, storage and backup features. SQL travels through the Broker Service to a Broker inside the DB Pod. The Operator manages the DB with the CMS API and commands within the Pod. This diagram illustrates the logical structure per HA member. It does not claim missing features or general performance problems.
 
 Sources:
+https://github.com/CUBRID/cubrid-operator
 https://github.com/CUBRID/cubrid-operator/blob/develop/docs/broker-endpoint-controller.md
 https://github.com/cubrid-lab/showcase/tree/main/events/2026-builder-season4/01-validation
 -->
