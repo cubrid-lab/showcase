@@ -14,13 +14,13 @@ const ko = props.lang === 'ko'
         <span class="connector" aria-hidden="true">→</span>
         <div class="node"><b>Secret</b><small>{{ ko ? '사용자 DBA Secret 참조 · IM 토큰' : 'DBA Secret reference · IM token' }}</small></div>
       </div>
-      <div class="control-note">{{ ko ? 'Operator가 Broker와 StatefulSet을 관리' : 'Operator manages Broker and StatefulSet resources' }} <span aria-hidden="true">↓</span></div>
+      <div class="control-note">{{ ko ? 'Operator가 Broker·StatefulSet을 조정하고 IM API를 호출' : 'Operator reconciles Broker and StatefulSet resources and calls IM API' }} <span aria-hidden="true">↓</span></div>
       <div class="sql">
         <div class="node app"><b>{{ ko ? '앱' : 'Application' }}</b><small>SQL</small></div>
         <span class="connector" aria-hidden="true">→</span>
         <div class="brokers">
-          <div class="node"><b>-rw:33000</b><small>{{ ko ? '읽기·쓰기 Broker' : 'Read/write Broker' }}</small></div>
-          <div class="node"><b>-ro:33001</b><small>{{ ko ? '읽기 전용 Broker' : 'Read-only Broker' }}</small></div>
+          <div class="node"><b>-rw:33000</b><small>{{ ko ? 'RW Service · 별도 Broker' : 'RW Service / separate Broker' }}</small></div>
+          <div class="node"><b>-ro:33001</b><small>{{ ko ? 'RO Service · 별도 Broker' : 'RO Service / separate Broker' }}</small></div>
         </div>
         <span class="connector" aria-hidden="true">→</span>
         <div class="stateful">
