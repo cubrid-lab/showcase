@@ -102,6 +102,24 @@ https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/testing/
 -->
 ---
 
+<OperatorSlide class="final-talk final-tight" section="우리 아키텍처">
+
+<h1 class="final-title">운영 상황에서 설계가 주는 이점</h1><div class="op-scenarios"><div class="op-scenario-head"><span>운영 상황</span><span>설계가 작동하는 방식</span><span>운영상 이점</span></div><div class="op-scenario-row"><b>Broker 설정 변경</b><div class="op-scenario-flow"><span class="op-scenario-node ">설정 변경</span><span class="op-scenario-arrow" aria-hidden="true">→</span><span class="op-scenario-node active">Broker 교체</span><span class="op-scenario-divider" aria-hidden="true"></span><span class="op-scenario-node hold">DB 유지</span></div><p>DB Pod를 교체하지 않고 접속 계층만 변경할 수 있습니다.</p></div><div class="op-scenario-row"><b>조회 전용 앱 연결</b><div class="op-scenario-flow"><span class="op-scenario-node ">RO Service</span><span class="op-scenario-arrow" aria-hidden="true">→</span><span class="op-scenario-node active">RO Broker</span><span class="op-scenario-arrow" aria-hidden="true">→</span><span class="op-scenario-node ">동일 DB</span></div><p>조회 경로에서 쓰기 및 DDL을 거부합니다.</p></div><div class="op-scenario-row"><b>DB 관리 작업 추적</b><div class="op-scenario-flow"><span class="op-scenario-node ">Operator</span><span class="op-scenario-arrow" aria-hidden="true">→</span><span class="op-scenario-node active">IM API</span><span class="op-scenario-arrow" aria-hidden="true">→</span><span class="op-scenario-node ">CUBRID CLI</span></div><p>pods/exec 없이 관리 작업을 요청하고 백업 등의 작업 ID를 추적합니다.</p></div><div class="op-scenario-row"><b>복원 연습</b><div class="op-scenario-flow"><span class="op-scenario-node ">원본 DB</span><span class="op-scenario-arrow" aria-hidden="true">→</span><span class="op-scenario-node active">S3 백업</span><span class="op-scenario-arrow" aria-hidden="true">→</span><span class="op-scenario-node ">새 DB</span></div><p>원본 DB를 덮어쓰지 않고 새 DB에서 복원 결과를 SQL로 확인합니다.</p></div></div><p class="final-bottom">v0.1은 단일 DB 기준입니다. Broker 교체 시 연결이 끊길 수 있고 RO는 별도 복제본이 아닙니다.</p><p class="final-source">근거: <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/adr/0002-broker-routing.md">Broker 설계 ADR</a> / <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/adr/0003-instance-manager.md">IM 설계 ADR</a> / <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/operations/backup-restore.md">백업·복원 가이드</a> / <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/testing/v0.1-reproduction-kit.md">v0.1 재현 가이드</a></p>
+
+</OperatorSlide>
+
+<!--
+[55초]
+운영자가 접속 계층의 설정(예: Broker 최대 CAS 수)을 바꾸는 상황을 생각해 봅니다. 별도 Deployment와 구성 해시 덕분에 Broker만 교체하도록 설계했습니다. DB Pod를 교체할 필요는 없지만 교체되는 Broker의 기존 세션은 종료될 수 있습니다. v0.1에서 무중단 교체를 입증한 결과는 아닙니다. 조회 전용 애플리케이션은 RO Service로 연결하며 실제 시험에서 쓰기 거부(-581)를 확인했습니다. RW와 RO는 같은 DB로 향하므로 읽기 부하 분산이나 복제를 의미하지 않습니다. IM은 DB와 같은 컨테이너의 CUBRID 명령을 인증된 HTTP API로 호출하고 백업 작업 ID 및 상태를 기록합니다. 마지막으로 원본을 덮어쓰지 않는 새 클러스터 복원은 복구 절차를 연습하고 데이터를 SQL로 비교할 때 유용합니다. 다음 장부터 실제 v0.1 자동 실행 기록을 보여 드립니다.
+
+근거:
+https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/adr/0002-broker-routing.md
+https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/adr/0003-instance-manager.md
+https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/operations/backup-restore.md
+https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/testing/v0.1-reproduction-kit.md
+-->
+---
+
 <OperatorSlide class="final-talk final-tight" section="v0.1 구현 성과">
 
 <h1 class="final-title">v0.1에서 구현한 기능</h1><p class="final-sub">첫 번째 버전은 단일 DB 멤버의 설치부터 새 클러스터 복원까지 지원합니다</p><div class="final-feature-table"><div><span>설치</span><b>CubridCluster</b><p>YAML 기반 DB·StatefulSet·Service 생성, 상태 확인, PVC 보존</p></div><div><span>접속</span><b>별도 RW / RO Broker</b><p>쓰기와 읽기 전용 SQL 접속 제공</p></div><div><span>백업</span><b>CubridBackup</b><p>S3 호환 저장소에 Full 백업, 매니페스트·digest 기록</p></div><div><span>복원</span><b>새 CubridCluster</b><p>백업에서 독립 클러스터 복원, SQL로 결과 확인</p></div></div><p class="final-source">근거: <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/releases/v0.1.0.md">v0.1 릴리스 노트 초안</a> / <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/testing/v0.1-reproduction-kit.md">재현 가이드</a></p>
