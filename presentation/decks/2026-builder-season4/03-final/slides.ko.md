@@ -33,9 +33,9 @@ https://github.com/cubrid-lab/showcase/tree/main/events/2026-builder-season4/01-
 -->
 ---
 
-<OperatorSlide class="final-talk final-tight" section="문제: 기존 아키텍처">
+<OperatorSlide class="final-talk final-tight" section="기존 아키텍처">
 
-<h1 class="final-title">기존 CUBRID Operator의 구조</h1><p class="final-sub">각 DB Pod에 DB 엔진, CMS, Broker가 함께 배치됩니다</p><StandaloneArchitecture lang="ko" variant="official" /><p class="final-bottom">SQL 접속과 DB 관리 구성 요소가 같은 DB Pod의 생명주기를 공유합니다</p><p class="final-source">근거: <a href="https://github.com/CUBRID/cubrid-operator">https://github.com/CUBRID/cubrid-operator</a> / <a href="https://github.com/CUBRID/cubrid-operator/blob/develop/docs/broker-endpoint-controller.md">공식 Broker 문서</a> / <a href="https://github.com/cubrid-lab/showcase/tree/main/events/2026-builder-season4/01-validation">1차 발표 구조 비교</a></p>
+<h1 class="final-title">공식 CUBRID Operator의 구조</h1><p class="final-sub">각 DB Pod에 DB 엔진, CMS, Broker가 함께 배치됩니다</p><StandaloneArchitecture lang="ko" variant="official" /><p class="final-bottom">DB, CMS, Broker를 DB Pod 단위로 구성하고 관리합니다</p><p class="final-source">근거: <a href="https://github.com/CUBRID/cubrid-operator">https://github.com/CUBRID/cubrid-operator</a> / <a href="https://github.com/CUBRID/cubrid-operator/blob/develop/docs/broker-endpoint-controller.md">공식 Broker 문서</a> / <a href="https://github.com/cubrid-lab/showcase/tree/main/events/2026-builder-season4/01-validation">1차 발표 구조 비교</a></p>
 
 </OperatorSlide>
 
@@ -50,15 +50,15 @@ https://github.com/cubrid-lab/showcase/tree/main/events/2026-builder-season4/01-
 -->
 ---
 
-<OperatorSlide class="final-talk" section="문제: 기존 아키텍처">
+<OperatorSlide class="final-talk" section="설계 목표">
 
-<h1 class="final-title">왜 다른 구조가 필요한가?</h1><div class="final-feature-table"><div><span>접속</span><b>DB와 Broker의 생명주기 결합</b><p>DB Pod를 교체하면 동일 Pod의 Broker도 교체됩니다.</p></div><div><span>관리</span><b>DB별 상태와 작업 추적</b><p>Pod 상태 외에 DB 상태와 관리 작업의 결과를 알아야 합니다.</p></div><div><span>복구</span><b>실제 SQL과 데이터 확인</b><p>Pod Ready 이후에도 SQL 접속과 데이터 확인이 필요합니다.</p></div></div><p class="final-bottom">DB 운영의 판단 기준을 Pod 상태에서 DB 작업과 SQL 결과까지 확장하는 것이 목표입니다</p><p class="final-source">근거: <a href="https://github.com/cubrid-lab/showcase/tree/main/events/2026-builder-season4/01-validation">1차 구조·문제 정의</a> / <a href="https://github.com/cubrid-lab/showcase/tree/main/events/2026-builder-season4/02-validation">2차 실험 기록</a></p>
+<h1 class="final-title">DB 운영에서 고려한 요구사항</h1><div class="final-feature-table"><div><span>접속</span><b>SQL 접속 경로 관리</b><p>DB와 Broker의 배포 단위를 운영 요구에 맞게 선택합니다.</p></div><div><span>관리</span><b>DB 상태와 작업 추적</b><p>Pod 상태와 함께 DB 상태 및 관리 작업 결과를 확인합니다.</p></div><div><span>복구</span><b>SQL과 복원 데이터 확인</b><p>복원 후 실제 SQL 접속과 백업 데이터 일치를 확인합니다.</p></div></div><p class="final-bottom">이 요구사항을 기준으로 CUBRID Lab의 아키텍처를 설계했습니다</p><p class="final-source">근거: <a href="https://github.com/cubrid-lab/showcase/tree/main/events/2026-builder-season4/01-validation">1차 구조·설계 요구사항</a> / <a href="https://github.com/cubrid-lab/showcase/tree/main/events/2026-builder-season4/02-validation">2차 실험 기록</a></p>
 
 </OperatorSlide>
 
 <!--
 [85초]
-공식 Operator도 DB 상태를 확인합니다. 차이는 저희가 접속 계층을 DB Pod에서 분리하고 상태 및 작업 추적을 별도의 IM API와 CR 상태로 구성하려는 설계 선택입니다. 11월 반복 장애 검증에서 첫 장애 공식 12.4초, Lab 22초였고 두 번째는 Lab 첫 쓰기 42.5초, 공식은 31분 관찰 종료 시까지 쓰기 미재개였습니다. 특정 시험 결과일 뿐입니다. 별도 HA 시험의 승격 멤버 미반영 데이터(13행, 최대 73행)는 영구 손실을 뜻하지 않습니다. 이 수치는 본편 기능이나 우위 근거로 사용하지 않습니다.
+이 세 가지는 DB 운영에서 공통적으로 고려할 요구사항이며 공식 Operator의 결함을 의미하지 않습니다. 공식 Operator도 DB 상태를 확인합니다. 차이는 저희가 접속 계층을 DB Pod에서 분리하고 상태 및 작업 추적을 별도의 IM API와 CR 상태로 구성하려는 설계 선택입니다. 11월 반복 장애 검증에서 첫 장애 공식 12.4초, Lab 22초였고 두 번째는 Lab 첫 쓰기 42.5초, 공식은 31분 관찰 종료 시까지 쓰기 미재개였습니다. 특정 시험 결과일 뿐입니다. 별도 HA 시험의 승격 멤버 미반영 데이터(13행, 최대 73행)는 영구 손실을 뜻하지 않습니다. 이 수치는 본편 기능이나 우위 근거로 사용하지 않습니다.
 
 근거:
 https://github.com/cubrid-lab/showcase/tree/main/events/2026-builder-season4/01-validation
@@ -68,9 +68,9 @@ https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/702
 -->
 ---
 
-<OperatorSlide class="final-talk final-tight" section="해결: 우리 아키텍처">
+<OperatorSlide class="final-talk final-tight" section="우리 아키텍처">
 
-<h1 class="final-title">DB 관리와 SQL 접속을 분리했습니다</h1><p class="final-sub">v0.1 구현 구조: Instance Manager와 독립 RW/RO Broker</p><StandaloneArchitecture lang="ko" variant="lab" /><p class="final-bottom">Operator는 DB·Broker 리소스를 조정하고 SQL은 Broker에서 DB로 직접 전달됩니다</p><p class="final-source">근거: <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/operations/README.md">설치·운영 가이드</a> / <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/operations/backup-restore.md">백업·복원</a></p>
+<h1 class="final-title">DB 관리와 SQL 접속을 분리했습니다</h1><p class="final-sub">v0.1 구현 구조: Instance Manager와 독립 RW/RO Broker</p><StandaloneArchitecture lang="ko" variant="lab" /><p class="final-bottom">Operator는 DB·Broker 리소스를 조정하고 SQL은 Broker에서 DB로 직접 전달됩니다</p><p class="final-source">근거: <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator">https://github.com/cubrid-lab/cubrid-kubernetes-operator</a> / <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/operations/README.md">운영 가이드</a> / <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/operations/backup-restore.md">백업·복원</a></p>
 
 </OperatorSlide>
 
@@ -85,15 +85,15 @@ https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/operatio
 -->
 ---
 
-<OperatorSlide class="final-talk" section="해결: 우리 아키텍처">
+<OperatorSlide class="final-talk final-tight" section="우리 아키텍처">
 
-<h1 class="final-title">기존 방식과 달라진 점</h1><table class="final-compare-table"><thead><tr><th>구분</th><th>기존 공식 Operator</th><th>CUBRID Lab Operator</th></tr></thead><tbody><tr><th>DB 관리</th><td>CMS API, Pod 내부 명령</td><td>Instance Manager API</td></tr><tr><th>SQL 접속</th><td>DB Pod 내부 Broker</td><td>별도 RW/RO Broker Deployment</td></tr><tr><th>구성 방식</th><td>DB Pod에 관리·접속 구성 요소 배치</td><td>DB와 Broker가 별도 리소스</td></tr><tr><th>백업 운영</th><td>예약 백업 제공</td><td>CubridBackup CR 및 S3 매니페스트</td></tr></tbody></table><p class="final-bottom">HA 구성에서 역할 선출과 복제는 두 방식 모두 CUBRID 엔진이 담당합니다</p><p class="final-source">근거: <a href="https://github.com/cubrid-lab/showcase/tree/main/events/2026-builder-season4/01-validation">1차 구조 비교</a> / <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/testing/v0.1-reproduction-kit.md">v0.1 재현 가이드</a></p>
+<h1 class="final-title">설계 선택과 운영상 장점</h1><table class="final-compare-table"><thead><tr><th style="width:14%">항목</th><th style="width:24%">공식 Operator</th><th style="width:28%">Lab Operator</th><th style="width:34%">Lab 설계의 운영상 장점</th></tr></thead><tbody><tr><th>배포</th><td>DB Pod 내 Broker</td><td>별도 Broker Deployment</td><td>DB와 Broker 배포 리소스를 별도로 관리</td></tr><tr><th>SQL 접속</th><td>DB Pod 내부 Broker</td><td>RW/RO Broker 및 Service 분리</td><td>읽기·쓰기 접속 경로별 관리</td></tr><tr><th>DB 관리</th><td>CMS API, Pod 내부 명령</td><td>Instance Manager API</td><td>DB 상태 조회와 관리 작업 요청을 API로 처리</td></tr><tr><th>백업</th><td>예약 백업</td><td>CubridBackup CR, S3</td><td>매니페스트·digest로 백업 산출물 및 복원 입력 추적</td></tr></tbody></table><p class="final-bottom">운영 요구에 따른 설계 선택이며, 성능·가용성의 우열을 주장하지 않습니다</p><p class="final-source">근거: <a href="https://github.com/cubrid-lab/showcase/tree/main/events/2026-builder-season4/01-validation">1차 구조 비교</a> / <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/testing/v0.1-reproduction-kit.md">v0.1 재현 가이드</a></p>
 
 </OperatorSlide>
 
 <!--
 [60초]
-핵심 차이 세 가지는 접속 계층 분리, Instance Manager 기반 DB 관리와 운영 검증입니다. 공식 Operator에도 백업 및 DB 상태 관리가 있습니다. 저희가 보장하려는 범위는 설계와 실제 시험에서 확인한 동작입니다. SQL과 데이터 검증은 E2E 또는 사용자가 실행하며 Operator 자체가 임의의 DB 데이터 무결성을 자동 증명하지 않습니다.
+공식 Operator에도 DB 관리와 백업 기능이 있습니다. 두 설계는 운영 단위와 인터페이스에 관한 선택입니다. Lab은 Broker 리소스를 별도로 조정하고 RW/RO별 접속 경로를 관리하며, IM API와 백업 CR·매니페스트로 작업과 산출물을 추적합니다. 분리된 배포 리소스는 관리할 대상도 늘어나며 DB 자체의 가용성을 보장하지 않습니다. HA 구성의 역할 선출과 복제는 두 방식 모두 CUBRID 엔진이 담당합니다. 저희가 보장하려는 범위는 설계와 실제 시험에서 확인한 동작입니다. SQL과 데이터 검증은 E2E 또는 사용자가 실행하며 Operator 자체가 임의의 DB 데이터 무결성을 자동 증명하지 않습니다.
 
 근거:
 https://github.com/cubrid-lab/showcase/tree/main/events/2026-builder-season4/01-validation

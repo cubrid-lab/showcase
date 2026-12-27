@@ -730,6 +730,8 @@
 .slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-compare-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 19px; line-height: 1.28; }
 .slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-compare-table th,
 .slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-compare-table td { padding: 13px 15px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk.final-tight .final-compare-table th,
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk.final-tight .final-compare-table td { padding: 7px 12px; }
 .slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-compare-table thead th { background: #eef2f7; font-weight: 750; color: var(--ink); }
 .slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-compare-table th:first-child { width: 20%; color: var(--blue); font-weight: 700; }
 .slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-compare-table th:last-child,

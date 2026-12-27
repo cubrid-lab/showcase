@@ -33,9 +33,9 @@ https://github.com/cubrid-lab/showcase/tree/main/events/2026-builder-season4/01-
 -->
 ---
 
-<OperatorSlide class="final-talk final-tight" section="Problem: existing architecture">
+<OperatorSlide class="final-talk final-tight" section="Reference architecture">
 
-<h1 class="final-title">Existing CUBRID Operator architecture</h1><p class="final-sub">The database engine, CMS and Broker share each DB Pod</p><StandaloneArchitecture lang="en" variant="official" /><p class="final-bottom">SQL access and database management components share the DB Pod lifecycle</p><p class="final-source">Sources: <a href="https://github.com/CUBRID/cubrid-operator">https://github.com/CUBRID/cubrid-operator</a> / <a href="https://github.com/CUBRID/cubrid-operator/blob/develop/docs/broker-endpoint-controller.md">Official Broker documentation</a> / <a href="https://github.com/cubrid-lab/showcase/tree/main/events/2026-builder-season4/01-validation">First architecture comparison</a></p>
+<h1 class="final-title">Official CUBRID Operator architecture</h1><p class="final-sub">The database engine, CMS and Broker share each DB Pod</p><StandaloneArchitecture lang="en" variant="official" /><p class="final-bottom">The DB engine, CMS and Broker are managed together as a DB Pod</p><p class="final-source">Sources: <a href="https://github.com/CUBRID/cubrid-operator">https://github.com/CUBRID/cubrid-operator</a> / <a href="https://github.com/CUBRID/cubrid-operator/blob/develop/docs/broker-endpoint-controller.md">Official Broker documentation</a> / <a href="https://github.com/cubrid-lab/showcase/tree/main/events/2026-builder-season4/01-validation">First architecture comparison</a></p>
 
 </OperatorSlide>
 
@@ -50,15 +50,15 @@ https://github.com/cubrid-lab/showcase/tree/main/events/2026-builder-season4/01-
 -->
 ---
 
-<OperatorSlide class="final-talk" section="Problem: existing architecture">
+<OperatorSlide class="final-talk" section="Design goals">
 
-<h1 class="final-title">Why use a different architecture?</h1><div class="final-feature-table"><div><span>Access</span><b>Shared DB and Broker lifecycle</b><p>Replacing the DB Pod also replaces its co-located Broker.</p></div><div><span>Management</span><b>Per-database status and work tracking</b><p>Operators need database state and operation results in addition to Pod status.</p></div><div><span>Recovery</span><b>SQL and data verification</b><p>After Pod readiness, SQL access and restored data still need verification.</p></div></div><p class="final-bottom">Our goal is to extend operational checks from Pod status to database operations and SQL results</p><p class="final-source">Sources: <a href="https://github.com/cubrid-lab/showcase/tree/main/events/2026-builder-season4/01-validation">First architecture and problem description</a> / <a href="https://github.com/cubrid-lab/showcase/tree/main/events/2026-builder-season4/02-validation">Second validation record</a></p>
+<h1 class="final-title">Database operational requirements</h1><div class="final-feature-table"><div><span>Access</span><b>Manage SQL access paths</b><p>Choose DB and Broker deployment units to match operational needs.</p></div><div><span>Management</span><b>Track database state and operations</b><p>Check database state and operation results alongside Pod status.</p></div><div><span>Recovery</span><b>SQL and data verification</b><p>Verify SQL access and restored data against the backup.</p></div></div><p class="final-bottom">These requirements guided the CUBRID Lab architecture</p><p class="final-source">Sources: <a href="https://github.com/cubrid-lab/showcase/tree/main/events/2026-builder-season4/01-validation">First architecture and design requirements</a> / <a href="https://github.com/cubrid-lab/showcase/tree/main/events/2026-builder-season4/02-validation">Second validation record</a></p>
 
 </OperatorSlide>
 
 <!--
 [85s]
-The official Operator already observes database state. Our design choice separates SQL access and organizes database state and operations around an IM API and CR status. In the November historical comparison the first outage was 12.4 s official and 22 s Lab. In the second, the first Lab write was acknowledged 42.5 s after deletion while the official run ended after 31 minutes without resumed writes. Separate HA tests observed 13 and up to 73 acknowledged rows absent on the promoted member; these observations do not establish permanent loss. Neither is a v0.1 claim or a general benchmark.
+These are common database operational requirements, not shortcomings of the official Operator. The official Operator already observes database state. Our design choice separates SQL access and organizes database state and operations around an IM API and CR status. In the November historical comparison the first outage was 12.4 s official and 22 s Lab. In the second, the first Lab write was acknowledged 42.5 s after deletion while the official run ended after 31 minutes without resumed writes. Separate HA tests observed 13 and up to 73 acknowledged rows absent on the promoted member; these observations do not establish permanent loss. Neither is a v0.1 claim or a general benchmark.
 
 Sources:
 https://github.com/cubrid-lab/showcase/tree/main/events/2026-builder-season4/01-validation
@@ -68,9 +68,9 @@ https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/702
 -->
 ---
 
-<OperatorSlide class="final-talk final-tight" section="Solution: our architecture">
+<OperatorSlide class="final-talk final-tight" section="Our architecture">
 
-<h1 class="final-title">Separate database management from SQL access</h1><p class="final-sub">v0.1 implementation: Instance Manager and separate RW/RO Brokers</p><StandaloneArchitecture lang="en" variant="lab" /><p class="final-bottom">The Operator reconciles resources while Brokers send SQL directly to the database</p><p class="final-source">Sources: <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/operations/README.md">Operations guide</a> / <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/operations/backup-restore.md">Backup and restore</a></p>
+<h1 class="final-title">Separate database management from SQL access</h1><p class="final-sub">v0.1 implementation: Instance Manager and separate RW/RO Brokers</p><StandaloneArchitecture lang="en" variant="lab" /><p class="final-bottom">The Operator reconciles resources while Brokers send SQL directly to the database</p><p class="final-source">Sources: <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator">https://github.com/cubrid-lab/cubrid-kubernetes-operator</a> / <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/operations/README.md">Operations guide</a> / <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/operations/backup-restore.md">Backup and restore</a></p>
 
 </OperatorSlide>
 
@@ -85,15 +85,15 @@ https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/operatio
 -->
 ---
 
-<OperatorSlide class="final-talk" section="Solution: our architecture">
+<OperatorSlide class="final-talk final-tight" section="Our architecture">
 
-<h1 class="final-title">What changed in our design?</h1><table class="final-compare-table"><thead><tr><th>Area</th><th>Official Operator</th><th>CUBRID Lab Operator</th></tr></thead><tbody><tr><th>DB management</th><td>CMS API, in-Pod commands</td><td>Instance Manager API</td></tr><tr><th>SQL access</th><td>Broker inside DB Pod</td><td>Separate RW/RO Broker Deployments</td></tr><tr><th>Deployment</th><td>DB, management and access in DB Pod</td><td>Separate DB and Broker resources</td></tr><tr><th>Backup</th><td>Scheduled backups</td><td>CubridBackup CR and S3 manifest</td></tr></tbody></table><p class="final-bottom">In HA configurations, both designs rely on the CUBRID engine for election and replication</p><p class="final-source">Sources: <a href="https://github.com/cubrid-lab/showcase/tree/main/events/2026-builder-season4/01-validation">First architecture comparison</a> / <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/testing/v0.1-reproduction-kit.md">v0.1 reproduction guide</a></p>
+<h1 class="final-title">Design choices and operational benefits</h1><table class="final-compare-table"><thead><tr><th style="width:14%">Area</th><th style="width:24%">Official Operator</th><th style="width:28%">Lab Operator</th><th style="width:34%">Lab operational benefit</th></tr></thead><tbody><tr><th>Deploy</th><td>Broker in DB Pod</td><td>Separate Broker Deployments</td><td>Manage DB and Broker resources separately</td></tr><tr><th>SQL access</th><td>Broker in DB Pod</td><td>Separate RW/RO Brokers and Services</td><td>Manage read and write access paths separately</td></tr><tr><th>DB admin</th><td>CMS API, in-Pod commands</td><td>Instance Manager API</td><td>Query DB state and request operations via API</td></tr><tr><th>Backup</th><td>Scheduled backups</td><td>CubridBackup CR, S3</td><td>Track backup and restore inputs via manifest and digest</td></tr></tbody></table><p class="final-bottom">Different operational priorities; no claim of higher performance or availability</p><p class="final-source">Sources: <a href="https://github.com/cubrid-lab/showcase/tree/main/events/2026-builder-season4/01-validation">First architecture comparison</a> / <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/testing/v0.1-reproduction-kit.md">v0.1 reproduction guide</a></p>
 
 </OperatorSlide>
 
 <!--
 [60s]
-The principal changes are the separate access layer, Instance Manager based operations and the reproduction workflow. The official Operator has backup and database status capabilities. Our claims are limited to architectural differences and observed behavior. E2E tests or users execute SQL and data checks; the Operator does not automatically prove arbitrary database integrity.
+The official Operator also has database management and backup capabilities. The designs choose different operational units and interfaces. Lab manages Broker resources and the RW/RO access paths separately, uses the IM API, and tracks backup operations and artifacts with a CR and manifest. More deployment resources also mean more resources to manage; separation does not guarantee database availability. For HA, both designs rely on the CUBRID engine for election and replication. Our claims are limited to architectural differences and observed behavior. E2E tests or users execute SQL and data checks; the Operator does not automatically prove arbitrary database integrity.
 
 Sources:
 https://github.com/cubrid-lab/showcase/tree/main/events/2026-builder-season4/01-validation
