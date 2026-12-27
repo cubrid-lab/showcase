@@ -58,7 +58,7 @@ https://github.com/cubrid-lab/showcase/tree/main/events/2026-builder-season4/01-
 
 <!--
 [85초]
-이 세 가지는 DB 운영에서 공통적으로 고려할 요구사항이며 공식 Operator의 결함을 의미하지 않습니다. 공식 Operator도 DB 상태를 확인합니다. 차이는 저희가 접속 계층을 DB Pod에서 분리하고 상태 및 작업 추적을 별도의 IM API와 CR 상태로 구성하려는 설계 선택입니다. 11월 반복 장애 검증에서 첫 장애 공식 12.4초, Lab 22초였고 두 번째는 Lab 첫 쓰기 42.5초, 공식은 31분 관찰 종료 시까지 쓰기 미재개였습니다. 특정 시험 결과일 뿐입니다. 별도 HA 시험에서는 승인된 쓰기 13행, 최대 73행이 새로 승격된 멤버에 없었습니다. 쓰기 경로를 닫기 전에 승인된 쓰기가 남는다고 보장하지 않습니다. 이 수치는 본편 기능이나 우위 근거로 사용하지 않습니다.
+이 세 가지는 DB 운영에서 공통적으로 고려할 요구사항이며 공식 Operator의 결함을 의미하지 않습니다. 공식 Operator도 DB 상태를 확인합니다. 차이는 저희가 접속 계층을 DB Pod에서 분리하고 상태 및 작업 추적을 별도의 IM API와 CR 상태로 구성하려는 설계 선택입니다. 11월 반복 장애 검증에서 첫 장애 공식 12.4초, Lab 22초였고 두 번째는 Lab 첫 쓰기 42.5초, 공식은 31분 관찰 종료 시까지 쓰기 미재개였습니다. 특정 시험 결과일 뿐입니다. 별도 HA 시험의 승격 멤버 미반영 데이터(13행, 최대 73행)는 영구 손실을 뜻하지 않습니다. 이 수치는 본편 기능이나 우위 근거로 사용하지 않습니다.
 
 근거:
 https://github.com/cubrid-lab/showcase/tree/main/events/2026-builder-season4/01-validation
@@ -122,7 +122,7 @@ https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/testing/
 
 <OperatorSlide class="final-talk final-tight" section="v0.1 구현 성과">
 
-<h1 class="final-title">v0.1에서 구현한 기능</h1><p class="final-sub">첫 번째 버전은 단일 DB 멤버의 설치부터 새 클러스터 복원까지 지원합니다</p><div class="final-feature-table"><div><span>설치</span><b>CubridCluster</b><p>YAML 기반 DB·StatefulSet·Service 생성, 상태 확인, PVC 보존(기본값)</p></div><div><span>접속</span><b>별도 RW / RO Broker</b><p>쓰기와 읽기 전용 SQL 접속 제공</p></div><div><span>백업</span><b>CubridBackup</b><p>S3 호환 저장소에 Full 백업, 매니페스트·digest 기록</p></div><div><span>복원</span><b>새 CubridCluster</b><p>백업에서 독립 클러스터 복원, SQL로 결과 확인</p></div></div><p class="final-source">근거: <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/releases/v0.1.0.md">v0.1 릴리스 노트 초안</a> / <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/testing/v0.1-reproduction-kit.md">재현 가이드</a></p>
+<h1 class="final-title">v0.1에서 구현한 기능</h1><p class="final-sub">첫 번째 버전은 단일 DB 멤버의 설치부터 새 클러스터 복원까지 지원합니다</p><div class="final-feature-table"><div><span>설치</span><b>CubridCluster</b><p>YAML 기반 DB·StatefulSet·Service 생성, 상태 확인, PVC 보존</p></div><div><span>접속</span><b>별도 RW / RO Broker</b><p>쓰기와 읽기 전용 SQL 접속 제공</p></div><div><span>백업</span><b>CubridBackup</b><p>S3 호환 저장소에 Full 백업, 매니페스트·digest 기록</p></div><div><span>복원</span><b>새 CubridCluster</b><p>백업에서 독립 클러스터 복원, SQL로 결과 확인</p></div></div><p class="final-source">근거: <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/releases/v0.1.0.md">v0.1 릴리스 노트 초안</a> / <a href="https://github.com/cubrid-lab/cubrid-kubernetes-operator/blob/main/docs/testing/v0.1-reproduction-kit.md">재현 가이드</a></p>
 
 </OperatorSlide>
 
@@ -194,7 +194,7 @@ https://github.com/cubrid-lab/cubrid-kubernetes-operator/actions/runs/5180934032
 
 <!--
 [65초]
-동일 고정 후보 7bade1c3의 실제 3회 자동실행 ZIP을 검증했습니다. 하나의 고정 후보를 새 Kind 클러스터 3개에서 재현했으며 운영 수준 SLA나 무손실 HA를 입증하지 않습니다. 별도 60분 에이전트 보고는 승인 커밋 3600, 읽기 확인 238/238, 재시작 0이며 실제 메인테이너 원본 검토 대기입니다. 12월 27일 기준 #94/#126/#127 출시 검토는 그대로 남습니다.
+동일 고정 후보 7bade1c3의 실제 3회 자동실행 ZIP을 검증했습니다. 하나의 고정 후보를 세 환경에서 재현했으며 운영 수준 SLA나 무손실 HA를 입증하지 않습니다. 별도 60분 에이전트 보고는 승인 커밋 3600, 읽기 확인 238/238, 재시작 0이며 실제 메인테이너 원본 검토 대기입니다. 12월 27일 기준 #94/#126/#127 출시 검토는 그대로 남습니다.
 
 근거:
 https://github.com/cubrid-lab/cubrid-kubernetes-operator/issues/127#issuecomment-8107100623
