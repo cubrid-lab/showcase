@@ -559,3 +559,205 @@
 .slidev-layout.showcase-deck.operator-deck .session-next p { color:var(--muted); font-size:.9rem; }
 
 .slidev-layout.showcase-deck.operator-deck .session-chart { width: 100%; height: auto; max-height: 300px; margin-top: 4px; }
+
+/* Builder Season 4 final deck only (its entry files add op-final): a slide with a single flow row (op-sparse) centres the row below the title and enlarges it. */
+.slidev-layout.showcase-deck.operator-deck.op-final .op-frame.op-sparse .op-body { gap: 24px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .op-frame.op-sparse .op-body > .op-title + * { margin-top: auto; }
+.slidev-layout.showcase-deck.operator-deck.op-final .op-frame.op-sparse .op-body > :last-child { margin-bottom: auto; }
+.slidev-layout.showcase-deck.operator-deck.op-final .op-frame.op-sparse .op-node { min-height: 128px; padding: 22px 22px; font-size: 1.4rem; }
+.slidev-layout.showcase-deck.operator-deck.op-final .op-frame.op-sparse .op-node small { font-size: 1rem; }
+.slidev-layout.showcase-deck.operator-deck.op-final .op-frame.op-sparse .op-caption { font-size: 1.05rem; }
+
+/* Builder Season 4 final talk: larger editorial exhibits, with archived talks
+   unaffected. The standard Operator frame still owns the three corner labels. */
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .op-body {
+  gap: 15px;
+  justify-content: center;
+}
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-title {
+  font-size: 39px; line-height: 1.14; font-weight: 790; letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-sub {
+  font-size: 20px; line-height: 1.4; color: var(--muted); max-width: 840px;
+}
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-source {
+  color: var(--muted); font-size: 13px; line-height: 1.38;
+}
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-source a { color: var(--blue); }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-accent { color: var(--blue); }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-good { color: #13746e; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-risk { color: #a13b25; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-hero {
+  display: grid; grid-template-columns: 1fr 225px; align-items: center; gap: 45px;
+  min-height: 300px;
+}
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-hero h1 {
+  font-size: 58px; line-height: 1.03; font-weight: 810; text-wrap: initial; margin: 13px 0 20px;
+}
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-hero .brand-mark { justify-self: center; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-hero .final-team {
+  color: var(--ink); font-size: 20px; margin-top: 28px; line-height: 1.5;
+}
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-columns {
+  display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 28px; align-items: stretch;
+}
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-panel {
+  border-top: 3px solid var(--blue); padding-top: 15px; min-width: 0;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-panel.neutral { border-color: var(--line); }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-panel.risk { border-color: #b96049; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-panel h3 {
+  color: var(--ink); font-size: 23px; line-height: 1.25;
+}
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-panel p {
+  font-size: 19px; color: var(--muted); line-height: 1.4;
+}
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-big {
+  color: var(--blue); font-size: 58px; line-height: 1; font-weight: 810; letter-spacing: -.035em;
+}
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-big.risk { color: #a13b25; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-bottom {
+  border-left: 5px solid var(--blue); padding: 12px 18px; background: #eef4fa;
+  font-size: 20px; line-height: 1.35; font-weight: 680;
+}
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-status-pair {
+  display: grid; grid-template-columns: .9fr 38px 1.1fr; align-items: center; gap: 12px;
+}
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-status {
+  min-height: 170px; border: 1px solid var(--line); padding: 20px 22px; border-radius: 9px;
+  display: flex; flex-direction: column; justify-content: center; gap: 10px;
+}
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-status h3 { font-size: 26px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-status p { font-size: 19px; color: var(--muted); }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-symbol { text-align: center; font-size: 38px; color: var(--muted); }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-checks {
+  display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px;
+}
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-checks > div {
+  padding: 12px 0 0; border-top: 2px solid var(--line); font-size: 18px;
+}
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-checks b { display: block; color: var(--blue); font-size: 21px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-path {
+  display: flex; align-items: stretch; gap: 8px; min-width: 0;
+}
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-path .node {
+  flex: 1 1 0; min-width: 0; background: #f4f7fb; border: 1px solid var(--line);
+  padding: 13px 10px; border-radius: 7px; display: flex; flex-direction: column; justify-content: center;
+  font-size: 18px; font-weight: 700; line-height: 1.25; text-align: center;
+}
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-path .node small {
+  display: block; margin-top: 5px; font-size: 14px; color: var(--muted); font-weight: 500;
+}
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-path .node.strong { background: #e3edf7; border-color: #8caed0; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-path .arr {
+  flex: 0 0 18px; align-self: center; color: var(--blue); text-align: center; font-size: 22px;
+}
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-mini { font-size: 16px; color: var(--muted); }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-timeline {
+  display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 25px; position: relative; padding-top: 35px;
+}
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-timeline::before {
+  content: ""; position: absolute; top: 14px; height: 3px; left: 0; right: 0; background: var(--line);
+}
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-timeline > section { position: relative; display: grid; gap: 12px; align-content: start; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-timeline > section::before {
+  content: ""; position: absolute; width: 18px; height: 18px; border: 4px solid white; border-radius: 50%;
+  background: var(--blue); top: -29px; left: 0; box-shadow: 0 0 0 2px var(--blue);
+}
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-timeline time { font-size: 18px; color: var(--blue); font-weight: 740; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-timeline h3 { font-size: 26px; line-height: 1.2; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-timeline p { font-size: 19px; line-height: 1.4; color: var(--muted); }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-bar-row { display: grid; grid-template-columns: 108px 1fr 62px; align-items: center; gap: 10px; font-size: 17px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-bar-track { background: #e6edf5; height: 22px; border-radius: 2px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-bar-track i { display: block; height: 100%; background: #7994b3; border-radius: 2px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-bar-track i.lab { background: var(--blue); }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-stat-two { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-stat-two b { display: block; font-size: 36px; line-height: 1.1; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-stat-two p { font-size: 16px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-list li { font-size: 20px; line-height: 1.35; margin: 0; padding: 0 0 0 22px; position: relative; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-list li::before { content: ""; position: absolute; left: 1px; top: .5em; width: 8px; height: 8px; border-radius: 50%; background: var(--blue); }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-terminal {
+  min-width: 0; background: #112236; border: 1px solid #1b354d; border-radius: 9px; color: #e9f0f7; overflow: hidden;
+}
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-terminal header {
+  padding: 10px 14px; background: #1b3249; font-family: var(--sans); font-size: 15px; font-weight: 700; color: #c7d9e9;
+}
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-terminal pre {
+  padding: 13px 15px; margin: 0; background: transparent !important; border: 0; border-radius: 0;
+  color: #ecf4fb; font-family: var(--mono); font-size: 16px; line-height: 1.43; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-terminal strong { color: #91e7ba; font-weight: 700; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-terminal .warning { color: #ffcba0; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-demo { display: grid; grid-template-columns: .96fr 1.04fr; gap: 22px; align-items: stretch; }
+.slidev-layout.showcase-deck.operator-deck.op-final, .slidev-layout.showcase-deck.operator-deck.op-final .final-talk { min-width: 0; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-rows { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-rows section { border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-rows h3 { padding: 12px 15px; background: #eaf0f7; font-size: 21px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-rows table { border-collapse: collapse; width: 100%; font-size: 21px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-rows td, .slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-rows th { padding: 9px 14px; border-bottom: 1px solid var(--line); text-align: left; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-rows th { color: var(--muted); font-size: 15px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-rows td:first-child, .slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-rows th:first-child { width: 25%; text-align: right; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-runs { display: grid; gap: 12px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-run { display: grid; grid-template-columns: 65px 1fr 50px; align-items: center; gap: 9px; font-size: 16px; font-weight: 650; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-ticks { display: grid; grid-template-columns: repeat(11,minmax(0,1fr)); gap: 3px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-ticks i { display: block; height: 16px; background: #13746e; border-radius: 2px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-closing { display: grid; gap: 16px; justify-items: start; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-closing h1 { font-size: 54px; line-height: 1.12; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-closing .final-notice { color: var(--muted); font-size: 14px; max-width: 800px; }
+/* Tighter exhibit spacing for the log and verification slides, without
+   reducing their text to the size of a document. */
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk.final-tight .op-body { gap: 10px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk.final-tight .final-rows td,
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk.final-tight .final-rows th { padding: 5px 14px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk.final-tight .final-rows h3 { padding: 9px 15px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk.final-tight .final-terminal header { padding: 8px 14px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk.final-tight .final-terminal pre { padding: 10px 15px; line-height: 1.36; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk.final-tight .final-bottom { padding: 9px 16px; font-size: 19px; }
+
+/* Final presentation: problem, solution, implemented features, roadmap. */
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .project-flow .node { min-height: 105px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-feature-table { display: grid; gap: 0; border-top: 2px solid var(--blue); }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-feature-table > div {
+  display: grid; grid-template-columns: .63fr 1.35fr 2fr; gap: 20px; align-items: center;
+  border-bottom: 1px solid var(--line); padding: 15px 10px;
+}
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-feature-table span { font-size: 17px; color: var(--blue); font-weight: 700; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-feature-table b { font-size: 21px; line-height: 1.3; font-weight: 750; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-feature-table p { color: var(--muted); font-size: 18px; line-height: 1.35; margin: 0; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-compare-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 19px; line-height: 1.28; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-compare-table th,
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-compare-table td { padding: 13px 15px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk.final-tight .final-compare-table th,
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk.final-tight .final-compare-table td { padding: 7px 12px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-compare-table thead th { background: #eef2f7; font-weight: 750; color: var(--ink); }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-compare-table th:first-child { width: 20%; color: var(--blue); font-weight: 700; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-compare-table th:last-child,
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-compare-table td:last-child { background: #edf5fb; }
+
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .op-scenarios { display: grid; border-top: 2px solid var(--blue); }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .op-scenario-head,
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .op-scenario-row { display: grid; grid-template-columns: .87fr 1.95fr 1.55fr; gap: 15px; align-items: center; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .op-scenario-head { background: #eef2f7; padding: 9px 10px; font-size: 16px; color: var(--blue); font-weight: 750; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .op-scenario-row { border-bottom: 1px solid var(--line); min-height: 71px; padding: 7px 10px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .op-scenario-row > b { font-size: 18px; line-height: 1.24; color: var(--ink); }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .op-scenario-row > p { margin: 0; font-size: 17px; line-height: 1.3; color: var(--ink); }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .op-scenario-flow { display: flex; gap: 5px; align-items: center; min-width: 0; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .op-scenario-node { display: flex; align-items: center; justify-content: center; flex: 1 1 0; min-width: 0; min-height: 48px; border: 1px solid #b2c0d1; border-radius: 6px; padding: 5px 4px; background: #f3f6fa; text-align: center; font-size: 15px; line-height: 1.12; font-weight: 680; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .op-scenario-node.active { background: #e3edf7; border-color: #719ec8; color: #214f7f; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .op-scenario-node.hold { background: #e7f4f1; border-color: #70a9a3; color: #146960; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .op-scenario-arrow { color: var(--blue); font-size: 19px; flex: 0 0 16px; text-align: center; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .op-scenario-divider { border-left: 1px dashed #92a9ba; flex: 0 0 2px; align-self: stretch; margin: 0 4px; }
+
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-results { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-results .final-list { gap: 18px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-roadmap { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 24px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-roadmap section { border-top: 3px solid var(--blue); padding-top: 13px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-roadmap section:last-child { border-top-color: var(--line); }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-roadmap h3 { font-size: 37px; font-weight: 800; color: var(--blue); margin: 0; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-roadmap .road-status { color: var(--muted); font-size: 19px; font-weight: 650; margin: 5px 0 17px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-roadmap .final-list li { font-size: 18px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-roadmap .final-list { gap: 12px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk.final-tight .final-feature-table > div { padding-block: 12px; }
