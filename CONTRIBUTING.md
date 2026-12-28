@@ -56,6 +56,34 @@ contributor and release-note rules; a separately labeled
 `reported by @handle` credit may be appropriate, but attribution should
 never be fabricated or imposed as repetitive boilerplate.
 
+## Temporary scripts and output
+
+Run one-off exports, captures and repairs from a scratch directory instead of
+committing them. When output does belong in the repository, first decide which
+kind it is with the [Generated files](README.md#generated-files) table: source,
+evidence, approved asset, regenerable output or published deliverable. The kind
+decides where it goes. Anything that fits none of them is scratch and stays out.
+
+A script or file that is only needed until an event, a delivery or a fix states
+this in the README next to it or in its header:
+
+- **Purpose:** what it produces, and for which event or video.
+- **Owner and issue:** who decides about it, and the issue in this repository.
+- **Removal event:** for example "after the contest result" or "when the release
+  for the final deck is published".
+- **What stays:** the evidence or release assets that must survive its removal.
+
+When the event happens, the owner records *remove* or *keep until …* in that
+issue. If it is closed, open a new one. Before removing anything, check the
+decks, scripts, workflows, README links and published releases that use it, and
+rebuild the affected deck. This rule adds no scheduled job and no required check.
+
+**Example:** the contest's finals build (`scripts/build_final.sh` and its
+`presentation/manifest.json`) named no removal event. It was still documented
+weeks after the contest, although the export workflow had replaced it, and
+[#162](https://github.com/cubrid-lab/showcase/issues/162) had to work that out
+from the callers.
+
 ## Showcase issue and agent handoff
 
 Work in one **showcase-specific** issue/PR with clear evidence of what content,
