@@ -67,8 +67,8 @@ This folder was consolidated from two earlier versions:
 The current canonical presentation is the PyCUBRID team (파이큐브리드팀) story in
 [`presentation/decks/2026-ossdevcon/slides.md`](../../presentation/decks/2026-ossdevcon/slides.md), with its generated
 speaker script in [SLIDES.md](SLIDES.md). It uses code, documentation, repository,
-and PR screenshots without a live demo. Adoption charts follow the recorded
-snapshot selected by [`presentation/deck.json`](../../presentation/deck.json).
+and PR screenshots without a live demo. The adoption figures at the top of the
+script come from the snapshot named in [`presentation/deck.json`](../../presentation/deck.json).
 
 The earlier On-nara and product demos remain reference resources; the demo
 runbook, captures, and both seed scripts are preserved for rehearsal and reuse.
