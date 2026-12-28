@@ -5,5 +5,6 @@ Use these as starting points, then adapt the scope, measurements, citations, aud
 - [Application template](APPLICATION_TEMPLATE.md)
 - [Presentation template](PITCH_TEMPLATE.md)
 - [Demo template](DEMO_TEMPLATE.md)
+- [Presentation release description](PRESENTATION_RELEASE_TEMPLATE.md)
 
 Completed submissions and presentation rounds belong under [events](../events/).

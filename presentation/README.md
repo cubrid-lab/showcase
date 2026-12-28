@@ -158,6 +158,8 @@ To publish:
 3. Create a **new** prerelease tag named `<release>-<YYYY-MM-DD>` and upload the
    files of `releases/<release>/` unchanged. Never replace the assets of an
    existing release.
+   Write the description from the
+   [presentation release template](../templates/PRESENTATION_RELEASE_TEMPLATE.md).
 4. Link the release from the event README and the root README.
 
 The HTML ZIP is the version-pinned HTML. Unzip it and serve the folder with any
