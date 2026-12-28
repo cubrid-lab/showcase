@@ -50,6 +50,7 @@ Run this in an empty directory. It needs the GitHub CLI and `pypdf`.
 ```bash
 gh release download <tag> --repo cubrid-lab/showcase
 sha256sum --check SHA256SUMS
+[ ! -f HTML_SHA256SUMS ] || sha256sum --check HTML_SHA256SUMS
 python3 - <<'PY'
 import glob, json, re, zipfile
 from pypdf import PdfReader
@@ -60,7 +61,7 @@ for name in sorted(glob.glob("*.pptx")):
     slides = [n for n in zipfile.ZipFile(name).namelist() if re.fullmatch(r"ppt/slides/slide\d+\.xml", n)]
     print(name, len(slides), "slides")
 PY
-gh api repos/cubrid-lab/showcase/git/ref/tags/<tag> --jq .object.sha
+gh api repos/cubrid-lab/showcase/commits/<tag> --jq .sha
 ```
 
 The tag and the manifest must name the same commit. Releases up to
