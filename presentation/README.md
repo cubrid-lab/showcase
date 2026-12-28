@@ -97,6 +97,12 @@ npm run export:ossdevcon:pdf
 npm run export:ossdevcon:pptx
 npm run export:operator:pdf     # Korean and English
 npm run export:operator:pptx    # Korean and English
+npm run export:operator2:pdf
+npm run export:operator2:pptx
+npm run export:operator2:en:pdf
+npm run export:operator2:en:pptx
+npm run export:operator3:pdf    # Korean and English
+npm run export:operator3:pptx   # Korean and English
 python3 -m pip install --target "${TMPDIR:-/tmp}/verify-pydeps" pypdf==6.20.0
 PYTHONPATH="${TMPDIR:-/tmp}/verify-pydeps" python3 scripts/verify_exports.py
 (cd .. && PYTHONPATH="${TMPDIR:-/tmp}/verify-pydeps" python3 scripts/package_presentations.py \
@@ -217,10 +223,10 @@ npm run export     # PDF export
 
 - `decks/` — Narrative + speaker notes for each deck (Slidev Markdown)
 - `2026-*.md` — Thin Slidev entries, one per deck and language
-- `deck.json` — Points to the active metrics snapshot
+- `deck.json` — Names the metrics snapshot that the speaker script and the release manifest record
 - `snapshots/*.json` — Immutable metrics snapshots with provenance
-- `references.json` — Evidence mapping for claims
-- `components/` — Vue components for metrics display + evidence
+- `references.json` — Sources for claims made in the contest deck (a record; no deck reads it)
+- `components/` — Vue components used by the decks
 
 ## Workflow
 
@@ -228,43 +234,4 @@ npm run export     # PDF export
 2. Run `python ../scripts/collect_snapshot.py` to create a new snapshot (when needed)
 3. Update `deck.json` to point to the new snapshot
 4. Preview with `npm run dev`
-5. Build final with `npm run build`
-
-## Finals Build
-
-### Preparation version (continuous improvement)
-
-```bash
-./scripts/build_final.sh
-```
-
-### Finals version (frozen for submission)
-
-```bash
-./scripts/build_final.sh --finals
-```
-
-This stamps `manifest.json` with the current commit SHA and build timestamp.
-
-### PDF export
-
-```bash
-./scripts/export_pdf.sh
-```
-
-### Offline verification
-
-```bash
-cd presentation/dist
-python3 -m http.server 8080
-# Disconnect network, open http://localhost:8080
-# All slides should render without external resources
-```
-
-### Version manifest
-
-`manifest.json` records what was used for the final presentation:
-- `presentationCommit`: Git SHA of the frozen content
-- `snapshot`: Which metrics snapshot was active
-- `demoVersions`: Package versions used in the live demo
-- `builtAt`: When the finals build was created
+5. Build, export and verify as described in [Deliverables](#deliverables-html-pdf-and-pptx-for-every-deck)
