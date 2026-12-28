@@ -46,6 +46,9 @@ The [web version](https://cubrid-lab.github.io/showcase/ROUTE/) follows `main` a
 ## Check the files
 
 Run this in an empty directory. It needs the GitHub CLI and `pypdf`.
+Before publishing, there is no tag or release yet: leave out the first and the last
+command, run the rest on the files of the build, and compare the source commit with
+the commit that you will tag. Run the whole block once the release exists.
 
 ```bash
 gh release download <tag> --repo cubrid-lab/showcase
