@@ -97,6 +97,12 @@ npm run export:ossdevcon:pdf
 npm run export:ossdevcon:pptx
 npm run export:operator:pdf     # Korean and English
 npm run export:operator:pptx    # Korean and English
+npm run export:operator2:pdf
+npm run export:operator2:pptx
+npm run export:operator2:en:pdf
+npm run export:operator2:en:pptx
+npm run export:operator3:pdf    # Korean and English
+npm run export:operator3:pptx   # Korean and English
 python3 -m pip install --target "${TMPDIR:-/tmp}/verify-pydeps" pypdf==6.20.0
 PYTHONPATH="${TMPDIR:-/tmp}/verify-pydeps" python3 scripts/verify_exports.py
 (cd .. && PYTHONPATH="${TMPDIR:-/tmp}/verify-pydeps" python3 scripts/package_presentations.py \
