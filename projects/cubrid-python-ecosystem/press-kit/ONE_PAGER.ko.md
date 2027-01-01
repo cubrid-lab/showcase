@@ -58,7 +58,7 @@ PK 조회에 1.04배, 1만 행 조회에 1.17배의 시간이 걸렸습니다([�
 | Python | pycubrid | sqlalchemy-cubrid | **완성** |
 | TypeScript | cubrid-client | drizzle-cubrid | 진행 중 |
 | Go | cubrid-go | gorm-cubrid | 진행 중 |
-| Rust | cubrid-rs | sea-orm-cubrid | 진행 중 |
+| Rust | cubrid-rs | diesel-cubrid | 출시 전 |
 
 최신 버전은 각 저장소의 릴리스 페이지에서 확인합니다.
 

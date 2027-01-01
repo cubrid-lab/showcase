@@ -176,7 +176,8 @@ Python is the complete, reference ecosystem and the contest entry. The same appr
 under way for TypeScript (`cubrid-client`, `drizzle-cubrid`), Go (`cubrid-go`,
 `gorm-cubrid`) and Rust (`cubrid-rs`, `sea-orm-cubrid`), all in progress at 0.x-1.x
 versions. Treat versions as of 2026-10-25 and check each repository's releases for the
-current status.
+current status. The experimental SeaORM adapter listed in this October snapshot was
+retired on 2027-01-01; the current Rust ORM project is diesel-cubrid.
 
 ---
 
