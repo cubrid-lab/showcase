@@ -58,7 +58,7 @@ Reproducible benchmarks at [cubrid-benchmark](https://github.com/cubrid-lab/cubr
 | Python | pycubrid | sqlalchemy-cubrid | **Complete** |
 | TypeScript | cubrid-client | drizzle-cubrid | In progress |
 | Go | cubrid-go | gorm-cubrid | In progress |
-| Rust | cubrid-rs | sea-orm-cubrid | In progress |
+| Rust | cubrid-rs | diesel-cubrid | Pre-release |
 
 Current versions are on each repository's releases page.
 
