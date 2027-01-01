@@ -761,3 +761,107 @@
 .slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-roadmap .final-list li { font-size: 18px; }
 .slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-roadmap .final-list { gap: 12px; }
 .slidev-layout.showcase-deck.operator-deck.op-final .final-talk.final-tight .final-feature-table > div { padding-block: 12px; }
+
+/* Final showcase revision: emphasize actual operating scenarios and release scope. */
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-questions { display:grid; gap:20px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-questions section { display:grid; grid-template-columns:150px 1fr; align-items:baseline; padding:11px 0; border-bottom:1px solid var(--line); }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-questions h3 { color:var(--blue); font-size:25px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-questions .final-list li { font-size:23px; padding-left:0; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-questions .final-list li::before { display:none; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-usecases { display:grid; grid-template-columns:1fr 1fr; gap:26px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-usecases section { border-top:2px solid var(--blue); padding-top:14px; display:grid; align-content:start; gap:14px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-usecases h3 { font-size:23px; margin:0; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-usecases .node { min-height:80px; padding:10px 6px; font-size:17px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-usecases .node.kept { background:#e7f4f1; border-color:#70a9a3; color:#146960; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-usecases p { font-size:19px; line-height:1.4; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-capabilities { display:grid; grid-template-columns:1fr 1fr; gap:13px 30px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-capabilities section { border-top:2px solid var(--blue); padding-top:8px; min-width:0; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-capabilities h3 { color:var(--blue); font-size:21px; margin:0 0 6px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-capabilities .final-list { gap:4px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-capabilities .final-list li { font-size:17px; line-height:1.32; padding-left:16px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-capabilities .final-list li::before { width:6px;height:6px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-verification .final-panel { gap:10px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-verification .final-stat-two b { color:var(--blue); font-size:36px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-verification .final-stat-two p { font-size:16px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-verification .final-panel .final-mini { font-size:16px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .release-roadmap { display:grid; grid-template-columns:1.12fr 1.05fr .83fr; gap:22px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .release-roadmap section { border-top:3px solid #aab8c8; padding-top:11px; display:grid; align-content:start; gap:8px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .release-roadmap section.current { border-top-color:var(--blue); }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .release-roadmap .stage-label { color:var(--muted); font-size:15px; font-weight:650; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .release-roadmap h3 { font-size:34px; color:var(--blue); margin:0; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .release-roadmap .road-status { font-size:20px; font-weight:700; margin-bottom:3px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .release-roadmap .final-list { gap:8px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .release-roadmap .final-list li { font-size:17px; line-height:1.35; padding-left:16px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .release-roadmap .final-list li::before { height:6px;width:6px; }
+
+/* Final talk: design decisions and observed failure cases. */
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-detail {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px 28px;
+}
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-detail section {
+  border-top:2px solid var(--blue); padding-top:10px; min-width:0;
+}
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-detail section:last-child:nth-child(3) { grid-column:1/-1; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-detail h3 {
+  color:var(--blue); font-size:21px; line-height:1.24; margin:0 0 6px;
+}
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-detail p {
+  font-size:19px; line-height:1.36; margin:0;
+}
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .detail-tests th:first-child { width:29%; }
+
+/* Scenario-driven engineering and concrete topology in the final talk. */
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .scenario-method .node { min-height:110px; padding:12px 8px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .scenario-method .node small { line-height:1.3; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .method-example { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .method-example section { border-top:2px solid var(--blue); padding:10px 0 0; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .method-example h3 { font-size:21px; margin:0 0 6px; color:var(--blue); }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .method-example p { font-size:18px; line-height:1.35; margin:0; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .scenario-scope { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .scenario-scope section { border-top:3px solid var(--blue); }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .scenario-scope section.future { border-color:#aab8c8; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .scenario-scope h3 { font-size:21px; margin:10px 0 5px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .scenario-scope .scope-row { display:grid; grid-template-columns:98px 1fr; align-items:start; gap:8px; border-bottom:1px solid var(--line); padding:6px 0; font-size:16px; line-height:1.3; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .scenario-scope .scope-row b { color:var(--blue); font-size:16px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .scenario-scope .scope-note { font-size:15px; color:var(--muted); line-height:1.35; margin-top:7px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .reconcile-flow .node { min-height:104px; padding:9px 8px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .reconcile-flow .node small { line-height:1.3; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .reconcile-secondary { border-top:2px solid var(--blue); padding-top:8px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .reconcile-secondary h3 { font-size:20px; margin:0 0 5px; color:var(--blue); }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .reconcile-secondary .node { min-height:60px; font-size:17px; padding:6px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .reconcile-secondary .node small { font-size:13px; margin-top:2px; }
+
+/* The development cycle feeds observed behavior back into the next scenario. */
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .method-feedback {
+  position:relative; height:22px; margin:-9px 8% 6px;
+  border:1.5px dashed #8297af; border-top:0; border-radius:0 0 6px 6px;
+  display:flex; justify-content:center; align-items:flex-end;
+}
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .method-feedback::before {
+  content:""; position:absolute; top:-3px; left:-5px;
+  border-left:4px solid transparent; border-right:4px solid transparent;
+  border-bottom:7px solid #8297af;
+}
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .method-feedback span {
+  background:#fff; color:var(--muted); font-size:15px; padding:0 10px; transform:translateY(50%); white-space:nowrap;
+}
+
+/* Problem-first final presentation: the incident is an illustrative scenario,
+   not a user or production incident report. */
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .incident-flow .node { min-height: 80px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .incident-flow .incident-loss { border-color: #c18d7c; background: #fbf1ee; color: #883f2e; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .incident-checks .final-panel { padding-top: 10px; gap: 7px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .incident-checks .final-list { gap: 6px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .incident-checks .final-list li { font-size: 19px; line-height: 1.3; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .problem-map { font-size: 18px; line-height: 1.26; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk.final-tight .problem-map th,
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk.final-tight .problem-map td { padding: 6px 12px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .problem-map .problem-future { font-size: 14px; color: var(--muted); font-weight: 600; }
+
+/* A readable contents page and descriptive scenario labels, matching the final deck. */
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .final-agenda { border-top: 2px solid var(--blue); width: 100%; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .agenda-row { display: grid; grid-template-columns: 55px minmax(0,1fr) 90px; align-items: center; gap: 14px; padding: 9px 3px; border-bottom: 1px solid var(--line); }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .agenda-index { color: var(--blue); font-weight: 750; font-size: 20px; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .agenda-row b { font-size: 23px; font-weight: 720; line-height: 1.25; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk .agenda-pages { color: var(--muted); font-size: 17px; text-align: right; font-variant-numeric: tabular-nums; }
+.slidev-layout.showcase-deck.operator-deck.op-final .final-talk.readable-scope .scope-row { grid-template-columns: 124px 1fr; padding: 7px 0; }
