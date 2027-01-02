@@ -179,13 +179,14 @@ Preserve verified presentation evidence, contributor attribution, historical sna
 When you find a problem outside your current task, do not fix it in the same pull request, and do not leave it only in the chat. File an issue in the repository whose files must change.
 
 1. **Ask once, before the first issue.** Ask the person you work with whether you may file the problems you find in this task as issues from their account. A yes covers the whole task. If they already asked you to file issues, do not ask again.
-2. **Check that it is real.** Open the file on current `main`, and run the demo or follow the link. A claim about how CUBRID behaves needs a real server: run it with `make try` and `make csql` in the repository that owns the behavior, for example the driver.
+2. **Check that it is real.** Open the file on the current default branch of the repository that owns it, and run the demo or follow the link. A claim about how CUBRID behaves needs a real server: run it with `make try` and `make csql` in a cubrid-lab repository that has these commands, for example a driver.
 3. **Search for duplicates.** Look at open and closed issues and pull requests, including merged ones. If it is already open, show the person that link instead. If a fixed problem is back, file a new issue that links the old one.
 4. **File it and show the link.** Say where the problem is, what you expected and what you saw. Say that an AI agent found it, and how you checked it.
 
 Show a draft instead of filing when the person has not said yes or when you could not check it. Mark what you did not check as "not verified". If nobody can answer, put the draft in your final report.
 
 - Worth an issue: a broken link, a demo that fails, or a claim that does not match the linked project. Style preferences, guesses and general refactoring ideas are not.
+- When the cause is in CUBRID itself or in another project outside cubrid-lab, show the person a draft instead of filing it. Those projects have their own process.
 - File at most three issues per task, the ones that affect users most. List the others in your final report.
 - Never put a vulnerability in a public issue; follow [the organization security policy](https://github.com/cubrid-lab/.github/blob/main/SECURITY.md).
 - Leave out passwords, connection details, and private data.
