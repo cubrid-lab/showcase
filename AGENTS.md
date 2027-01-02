@@ -173,3 +173,27 @@ Human-only and human-directed AI-assisted contributions are equally welcome unde
 External or maintainer-operated autonomous agents may participate only on explicitly authorized, narrowly scoped, non-reserved local issues with an accountable human operator and a verified GitHub assignee. Check ownership and overlapping PRs, record acceptance criteria, affected files, non-goals and stop conditions before work, and stop when scope, permission, safety or evidence is uncertain. This is not authorization for other work, workflow privileges, merge or release. Report material agent involvement, actual checks and results, omitted checks, residual risks and the extent of human verification truthfully. No evaluation score or author/self-review replaces applicable CI, independent review or required human approval; a separate agent review may satisfy an existing independent-review requirement only where local policy permits, never a required human approval.
 
 Preserve verified presentation evidence, contributor attribution, historical snapshots and existing publishing process. Do not invent credits, usage or results. Existing local engineering, testing, security, review and release requirements remain unchanged. Record and review actual evidence from a bounded pilot before expanding autonomous participation.
+
+## Report problems you find along the way
+
+When you find a problem outside your current task, do not fix it in the same pull request, and do not leave it only in the chat. File an issue in the repository whose files must change.
+
+1. **Ask once, before the first issue.** Ask the person you work with whether you may file the problems you find in this task as issues from their account. A yes covers the whole task. If they already asked you to file issues, do not ask again.
+2. **Check that it is real.** Open the file on the current default branch of the repository that owns it, and run the demo or follow the link. A claim about how CUBRID behaves needs a real server: run it with `make try` and `make csql` in a cubrid-lab repository that has these commands, for example a driver.
+3. **Search for duplicates.** Look at open and closed issues and pull requests, including merged ones. If it is already open, show the person that link instead. If a fixed problem is back, file a new issue that links the old one.
+4. **File it and show the link.** Say where the problem is, what you expected and what you saw. Say that an AI agent found it, and how you checked it.
+
+Show a draft instead of filing when the person has not said yes or when you could not check it. Mark what you did not check as "not verified". If nobody can answer, put the draft in your final report.
+
+- Worth an issue: a broken link, a demo that fails, or a claim that does not match the linked project. Style preferences, guesses and general refactoring ideas are not.
+- When the cause is in CUBRID itself or in another project outside cubrid-lab, show the person a draft instead of filing it. Those projects have their own process.
+- File at most three issues per task, the ones that affect users most. List the others in your final report.
+- Never put a vulnerability in a public issue; follow [the organization security policy](https://github.com/cubrid-lab/.github/blob/main/SECURITY.md).
+- Leave out passwords, connection details, and private data.
+
+## Verify before you claim
+
+- Say "checked", "fixed" or "works" only for what you ran or opened in the current task. Give the commit, the command and its output, or the page you looked at.
+- Before you describe another repository, for example its version, support or behavior, open that repository's current default branch. Do not rely on text that is already here.
+- For a change that people see, look at the rendered result, not only at the source.
+- For anything that you did not check, write "not verified" and why.
